@@ -34,7 +34,7 @@ iframe[hidden][title='Site action bridge'] {
   --muted: #65655d;
   --rule: #ddddd5;
   --soft: #f0efe9;
-  --accent: #db4222;
+  --accent: #ba351b;
   --tangerine: #ee4e29;
   --green: #246448;
   --blue: #2742bf;
@@ -2313,8 +2313,24 @@ select {
   font-size: 14px;
   width: 100%;
 }
-.share-box input[hidden] {
+.share-box [hidden] {
   display: none;
+}
+#scan-panel svg {
+  display: block;
+  width: min(100%, 294px);
+  margin: 4px auto 18px;
+}
+@media screen {
+  .report-view.show-code .dialog-content > :is(.explain, .report-table, small) {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  .share-box .compact {
+    justify-content: space-between;
+    flex: 1 0 100%;
+  }
 }
 
 /* Match the art direction breakpoint on the published sponsor page. */
@@ -2358,5 +2374,219 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .hero-actions .primary[data-starting]::after {
     animation: none;
+  }
+}
+
+.report-actions .plain {
+  min-height: 42px;
+}
+@media (max-width: 430px) {
+  .report-actions {
+    flex-wrap: wrap;
+  }
+  .report-actions .primary {
+    flex-basis: 100%;
+  }
+}
+
+/* Only the open report gets a paper layout. Never repeat the photo or chat. */
+@page photo-review {
+  margin: 0;
+}
+@media print {
+  html:has(#modal.report-view[open]) {
+    background: white;
+    page: photo-review;
+  }
+  body:has(#modal.report-view[open]) {
+    min-width: 0;
+    overflow: visible;
+  }
+  body:has(#modal.report-view[open]) > :not(#modal),
+  #modal.report-view[open] .dialog-content > :not(.paper-review),
+  #modal.report-view[open]::backdrop {
+    display: none !important;
+  }
+  #modal.report-view[open],
+  #modal.report-view[open] .dialog-content {
+    display: block;
+    position: static;
+    inset: auto;
+    animation: none;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+    padding: 0;
+    border: none;
+    background: white;
+    box-shadow: none;
+  }
+  .paper-review[hidden] {
+    display: block !important;
+    line-height: 1.32;
+    font-size: 11pt;
+    color: #1b201d;
+    padding: 16mm 16mm 12mm;
+    font-variant-numeric: tabular-nums;
+    page: photo-review;
+  }
+  .paper-review a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.55pt;
+    text-underline-offset: 2pt;
+  }
+  .paper-top,
+  .paper-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 7mm;
+  }
+  .paper-top {
+    border-bottom: 1.25pt solid;
+    padding-bottom: 3mm;
+  }
+  .paper-top strong {
+    font: 18pt var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .paper-top span,
+  .paper-score span,
+  .paper-review thead {
+    font-size: 8.5pt;
+    font-weight: 650;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+  }
+  .paper-intro {
+    padding: 9mm 0;
+  }
+  .paper-review .paper-intro h2 {
+    font: 28pt/1.1 var(--serif);
+    letter-spacing: -0.025em;
+    margin: 0 0 2mm;
+  }
+  .paper-review p {
+    color: #323831;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  .paper-score {
+    flex-shrink: 0;
+    padding: 0 0 0 7mm;
+    border-left: 1px solid #b9bcb6;
+    text-align: center;
+  }
+  .paper-score strong {
+    display: block;
+    font: 35pt/1 var(--serif);
+    letter-spacing: -0.025em;
+    margin-bottom: 1mm;
+  }
+  .paper-review table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    table-layout: fixed;
+  }
+  .paper-review th,
+  .paper-review td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0;
+  }
+  .paper-review thead th {
+    padding-bottom: 2.5mm;
+    border-bottom: 1pt solid;
+  }
+  .paper-review th:first-child {
+    width: 51%;
+  }
+  .paper-review tbody {
+    break-inside: avoid;
+    border-bottom: 0.6pt solid #a1a79f;
+  }
+  .paper-review tbody tr:first-child > * {
+    padding-top: 5.5mm;
+  }
+  .paper-review tbody th {
+    font-size: 13pt;
+    font-weight: 650;
+    padding-right: 4mm;
+  }
+  .paper-review tbody th span,
+  .paper-review code {
+    display: block;
+    font-size: 10pt;
+    margin-top: 1.2mm;
+    font-weight: 400;
+    color: #41493e;
+  }
+  .paper-review code {
+    font-family: var(--mono);
+  }
+  .paper-review tbody tr:last-child td {
+    padding-top: 2mm;
+    padding-bottom: 5.5mm;
+    font-size: 10.5pt;
+    font-weight: 550;
+  }
+  .paper-review small,
+  .paper-review .paper-note {
+    font-size: 9.5pt;
+    font-weight: 400;
+    line-height: 1.4;
+    margin-top: 1.2mm;
+    color: #555b52;
+  }
+  .paper-ok {
+    color: #1c603e;
+  }
+  .paper-open {
+    color: #a02f17;
+  }
+  .paper-empty {
+    color: #60655d;
+  }
+  .paper-follow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4mm;
+    margin: 7mm 0;
+    break-inside: avoid;
+  }
+  .paper-review .paper-follow h3 {
+    font-size: 13pt;
+    margin: 0 0 1.4mm;
+  }
+  .paper-review .paper-follow p {
+    font-size: 10.5pt;
+  }
+  .paper-follow > div {
+    min-width: 0;
+  }
+  .paper-code:empty {
+    display: none;
+  }
+  .paper-code svg {
+    display: block;
+    width: 32mm;
+    height: 32mm;
+  }
+  .paper-link {
+    display: block;
+    font: 8.6pt/1.55 var(--mono);
+    overflow-wrap: anywhere;
+    margin-top: 1.8mm;
+  }
+  .paper-review .paper-note {
+    border-top: 1.25pt solid var(--ink);
+    padding-top: 3mm;
   }
 }

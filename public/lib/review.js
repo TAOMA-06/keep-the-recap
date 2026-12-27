@@ -12,6 +12,7 @@ import {
 } from './editions.js';
 import { masthead, badge, closeButton } from './templates.js';
 import { assess } from './inspect.js';
+import { printSummary } from './paper.js';
 import { origins } from '../site-config.js';
 
 const micro = (txt) => `<span class="eyebrow"><span class="dash"></span>${txt}</span>`;
@@ -216,18 +217,20 @@ export function proof(k, data, record) {
    <div class="row">${link(publicationURL(k, record), 'Open page', 'text-link')}${!record.shared && ['replace', 'narrow', 'declined'].includes(state) ? reviewButton(k, state, data) : '<button class="primary" data-close>Done</button>'}</div>`;
 }
 export function reportHTML(report) {
-  return `${modalHead('Photo use report')}<div class="explain"><h3>${report.points}/6 views match</h3><p>${report.choice}</p></div>
+  return `${printSummary(report)}${modalHead('Photo use report')}<div class="explain"><h3>${report.points}/6 views match</h3><p>${report.choice}</p></div>
     <div class="report-table">${report.placements.map((d, i) => `<div class="row"><div class="compact">${badge(keys[i])}<div><strong>${d.publisher}</strong><small>${d.page ? esc(purposeNames[d.purpose]) : d.access === 'withheld' ? 'Access withheld' : 'Could not verify'} · ${d.matchedWidths}/2</small></div></div>${marked(d.state)}</div>`).join('')}</div>
-    <small>${report.limits} The JSON includes read-only links to the demo publications.</small>
+    <small>Checked at 1280 and 390 px on the listed demo pages. Results apply only to the files, sizes and times in this review.</small>
     ${
       report.recheck
         ? `<section class="share-box">
+      <div id="scan-panel" hidden></div>
       <div class="row"><a class="text-link" id="shared-review" target="_blank" rel="noreferrer" href="${esc(report.recheck)}">${icon('link-2', 17)} Read-only link ${icon('arrow-up-right', 15)}</a>
-        <button class="outline" data-act="copy-link">${icon('copy', 15)} Copy link</button></div>
+        <div class="compact"><button class="outline" hidden data-act="scan" aria-controls="scan-panel" aria-expanded="false">QR code</button>
+        <button class="outline" data-act="copy-link">${icon('copy', 15)} Copy link</button></div></div>
       <input id="copy-fallback" readonly hidden aria-label="Read-only link to copy">
-      <small>Anyone with this link can recheck the current pages. It shares no chat or editing access.</small>
+      <small>Anyone with this link can recheck the pages. Chat and editing access stay private.</small>
     </section>`
         : ''
     }
-    <div class="row"><button class="plain" data-act="log">${icon('activity', 16)} Activity</button><button class="primary" data-act="download">${icon('download', 17)} Download JSON</button></div>`;
+    <div class="row report-actions"><button class="plain" data-act="log">${icon('activity', 16)} Activity</button><button class="plain" data-act="print" aria-label="Print report or save PDF">${icon('printer', 17)} Print</button><button class="primary" data-act="download">${icon('download', 17)} Download JSON</button></div>`;
 }

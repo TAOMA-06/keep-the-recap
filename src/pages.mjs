@@ -72,8 +72,8 @@ export function page(site, mode, state, origins) {
     <title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#faf9f5">
     <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${origins[site]}/images/portrait.webp">
     <link rel="icon" href="/mark.svg"><link rel="preload" href="/fonts/dm.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css">${kit ? '<link rel="stylesheet" href="/kit/kit.css">' : ''}
-    ${home ? '<link rel="modulepreload" href="/runtime/engine.js"><script type="module" src="/app.js?v=5"></script>' : kit ? '<script type="module" src="/kit/lab.js?v=5"></script>' : ''}
+    <link rel="stylesheet" href="/style.css?v=6">${kit ? '<link rel="stylesheet" href="/kit/kit.css">' : ''}
+    ${home ? '<link rel="modulepreload" href="/runtime/engine.js"><script type="module" src="/app.js?v=6"></script>' : kit ? '<script type="module" src="/kit/lab.js?v=5"></script>' : ''}
   </head><body><a class="skip" href="#content">Skip to content</a>${home || kit ? '<noscript><p class="wrap">Enable JavaScript to use the interactive checks.</p></noscript>' : ''}${initial}
     ${home ? assistantUI(main) : ''}
     <dialog id="modal" aria-labelledby="modal-title"></dialog>

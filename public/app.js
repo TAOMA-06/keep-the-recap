@@ -21,8 +21,9 @@ import {
   modalHead,
   reportFor,
   reportHTML,
-} from './lib/review.js';
+} from './lib/review.js?v=6';
 import { verifiedEvidence, assess } from './lib/inspect.js';
+import { addReviewCode } from './lib/paper.js';
 import { activateControls } from './lib/startup.js';
 import { ActionBridgeClient, setActionWindowPrompt } from './runtime/action-transport.js';
 
@@ -559,11 +560,24 @@ document.addEventListener('click', async (event) => {
       window.scrollTo(0, 0);
       break;
     case 'report':
-      modal(reportHTML(reportFor(record, evidence, events)));
+      modal(reportHTML(reportFor(record, evidence, events)), 'report-view');
+      void addReviewCode(dialog);
       break;
     case 'log':
       modal(activity());
       break;
+    case 'scan': {
+      const panel = $('#scan-panel');
+      if (!panel || !panel.firstElementChild) break;
+      const open = panel.hidden;
+      panel.hidden = !open;
+      dialog.classList.toggle('show-code', open);
+      b.setAttribute('aria-expanded', String(open));
+      b.textContent = open ? 'Hide QR' : 'QR code';
+      $('#modal-title').textContent = open ? 'Scan to recheck the pages' : 'Photo use report';
+      dialog.scrollTop = 0;
+      break;
+    }
     case 'copy-link': {
       const link = $('#shared-review');
       if (!link) break;
@@ -581,6 +595,9 @@ document.addEventListener('click', async (event) => {
       }
       break;
     }
+    case 'print':
+      if (dialog.open && dialog.classList.contains('report-view')) window.print();
+      break;
     case 'download':
       download();
       break;

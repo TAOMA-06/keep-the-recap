@@ -14,6 +14,7 @@ Run `npm test` for the 12 logic tests and `npm run test:browser` for the local C
 | Share a recheck link at 5/6 | An independent browser has no editor controls, asks for its own permission, and sees 6/6 on recheck only after the first editor makes the narrow change. |
 | Check the real sponsor page at 601, 600, 390 and 1280 px | At the 5/6 stage, both the source and its accessible description switch with the viewport. |
 | Ask for only one publisher, then give a negative instruction | Only that publisher can be enabled on the first turn. The phrase “Don’t contact Inkline” pauses both grants, with no model or publication call for that message. The next selection starts unchecked. |
+| Open a report at 5/6, 6/6 and with one publisher withheld | The print layout omits the photo and the controls. A full review has three publication links and one read-only recheck. The partial one omits the withheld URL, combined link and QR code. |
 | Open the six published views from a report | Fresh page loads select the expected URLs. No edit capability is present in the file. |
 | Refresh, then restart | The first read restores this tab’s edited publications. A new case starts from the original portrait. |
 | Decline or switch the copy | A decline leaves the file intact. A retrospective changes the suggestion. Mixed use is deferred. |
@@ -28,9 +29,9 @@ On 27 December 2026 the local and live suites passed in Chrome 159.0.8154.112, P
 
 | Engine | First review | After school edit | After sponsor edit | After mobile edit |
 | --- | ---: | ---: | ---: | ---: |
-| Chrome | 7.65 s | 4.38 s | 4.28 s | 3.78 s |
-| Firefox | 7.83 s | 5.11 s | 5.10 s | 4.29 s |
-| WebKit | 12.12 s | 9.03 s | 8.68 s | 8.49 s |
+| Chrome | 8.25 s | 4.43 s | 4.45 s | 3.94 s |
+| Firefox | 7.63 s | 4.65 s | 4.99 s | 3.95 s |
+| WebKit | 12.72 s | 9.76 s | 9.23 s | 8.07 s |
 
 Those timings cover desktop browser engines. We also tested high-density touch layouts with Playwright’s Pixel 7 (Chromium) and iPhone 13 (WebKit) profiles. These tests simulate devices on Linux. We have no physical handset results.
 

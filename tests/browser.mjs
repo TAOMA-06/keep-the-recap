@@ -87,6 +87,70 @@ function dimensions(p, label) {
     .evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
     .then((ok) => assert.ok(ok, 'Overflow at ' + label));
 }
+async function printView(p, status, secrets = {}) {
+  const paper = p.locator('.paper-review');
+  assert.equal(await paper.isVisible(), false);
+  assert.equal(await paper.locator('img').count(), 0);
+  const html = await paper.innerHTML();
+  for (const secret of Object.values(secrets)) assert(!html.includes(secret));
+  assert.doesNotMatch(html, /\/decision\/|Bearer |api.key|data-edit/i);
+  if (status === 'withheld') {
+    assert.match(html, /Access withheld/);
+    assert(!html.includes(urls.press));
+    assert.equal(await paper.locator('.paper-link, .paper-code').count(), 0);
+    assert.equal(await p.locator('#scan-panel, [data-act=scan]').count(), 0);
+  } else {
+    await p.waitForSelector('.paper-code svg', { state: 'attached' });
+    assert.equal(await paper.locator('a').count(), 4);
+    assert.equal(
+      await paper.locator('.paper-link').getAttribute('href'),
+      await p.getAttribute('#shared-review', 'href'),
+    );
+    assert.equal(await paper.locator('code').count(), 6);
+    const toggle = p.locator('[data-act=scan]');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    assert.ok(await p.locator('#scan-panel svg').isVisible());
+    assert.equal(
+      await p.locator('#scan-panel path').getAttribute('d'),
+      await paper.locator('.paper-code path').getAttribute('d'),
+    );
+    assert.equal(await p.locator('.report-table').isVisible(), false);
+    if (!live && status === 'narrow') await audit(p, 'large QR');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(await p.locator('#scan-panel svg').isVisible(), false);
+    assert.ok(await p.locator('.report-table').isVisible());
+    assert.equal(await paper.locator('.paper-open').count(), status === 'narrow' ? 1 : 0);
+  }
+  if (!live) {
+    // Confirm the real control calls the platform print API without a blocking native dialog.
+    await p.evaluate(() => {
+      window.print = () => (document.body.dataset.printed = 'yes');
+    });
+    await p.getByRole('button', { name: 'Print report or save PDF' }).click();
+    assert.equal(await p.locator('body').getAttribute('data-printed'), 'yes');
+    await p.evaluate(() => {
+      delete document.body.dataset.printed;
+      delete window.print;
+    });
+  }
+  await p.emulateMedia({ media: 'print' });
+  try {
+    assert.ok(await paper.isVisible(), 'A paper summary is visible when printing');
+    assert.equal(await p.locator('#content').isVisible(), false);
+    assert.equal(await p.locator('[data-act=download]').isVisible(), false);
+    if (engine === 'chromium') {
+      const pdf = await p.pdf({ format: status === 'narrow' ? 'A4' : 'Letter', tagged: true });
+      assert.equal(pdf.subarray(0, 4).toString(), '%PDF');
+    }
+  } finally {
+    await p.emulateMedia({ media: 'screen' });
+  }
+  assert.equal(await paper.isVisible(), false);
+}
+
 async function sharedReview(originPage, owner, secrets) {
   await originPage.click('.meter');
   await originPage.waitForSelector('#shared-review');
@@ -95,6 +159,7 @@ async function sharedReview(originPage, owner, secrets) {
   assert.match(new URL(url).pathname, /^\/review\/[a-f0-9]{32}\.[a-f0-9]{32}$/);
   assert.equal(new URL(url).search + new URL(url).hash, '');
   for (const secret of Object.values(secrets)) assert.ok(!url.includes(secret));
+  await printView(originPage, 'narrow', secrets);
   if (!live) {
     await audit(originPage, 'share report');
     await originPage.click('[data-act=copy-link]');
@@ -227,6 +292,7 @@ async function success() {
   ])
     assert.ok(!outgoing.includes(word), 'A private field reached model input');
   await p.click('[data-act=report]');
+  await printView(p, 'complete', ids);
   const [download] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=download]')]);
   const raw = readFileSync(await download.path(), 'utf8'),
     report = JSON.parse(raw);
@@ -273,7 +339,10 @@ async function limits() {
   assert.equal(count('press'), 0);
   await p.click('.meter');
   assert.equal(await p.locator('#shared-review').count(), 0);
+  await printView(p, 'withheld');
   await p.click('#modal [data-close]');
+  assert.equal(count('press'), 0);
+  passed('print summary keeps only public readings, with no share code for withheld access');
   await approve(p, 'school', 'decline');
   await p.waitForSelector('.use.school .status.declined');
   assert.equal(count('press'), 0);

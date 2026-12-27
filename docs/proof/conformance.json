@@ -6,7 +6,7 @@
   "websites": [
     {
       "url": "https://keep-the-recap.taomahj.chatgpt.site/",
-      "checked_at": "2026-12-27T17:02:55.395Z",
+      "checked_at": "2026-12-27T17:45:10.017Z",
       "check_version": "1.0.0",
       "result": "PASS",
       "counts": {
@@ -186,7 +186,7 @@
     },
     {
       "url": "https://recap-school.taomahj.chatgpt.site/",
-      "checked_at": "2026-12-27T17:03:17.053Z",
+      "checked_at": "2026-12-27T17:45:32.637Z",
       "check_version": "1.0.0",
       "result": "PASS",
       "counts": {
@@ -366,7 +366,7 @@
     },
     {
       "url": "https://recap-press.taomahj.chatgpt.site/",
-      "checked_at": "2026-12-27T17:03:36.571Z",
+      "checked_at": "2026-12-27T17:45:54.432Z",
       "check_version": "1.0.0",
       "result": "PASS",
       "counts": {

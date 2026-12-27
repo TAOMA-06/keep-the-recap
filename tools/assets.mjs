@@ -28,6 +28,9 @@ export const typeOf = (path) => formats[extname(path).slice(1)] || 'application/
 export function prepare(dir, site, urls) {
   mkdirSync(dir, { recursive: true });
   cpSync('public', dir, { recursive: true });
+  // Load the optional QR encoder from this origin only when a report can be shared.
+  cpSync('node_modules/uqr/dist/index.mjs', dir + '/lib/uqr.mjs');
+  cpSync('node_modules/uqr/LICENSE', dir + '/lib/uqr-license.txt');
   cpSync('vendor/agentify-website/runtime', dir + '/runtime', { recursive: true });
   networkBundle(dir, site, urls);
 }

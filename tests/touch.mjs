@@ -112,6 +112,11 @@ async function review(name, engine, executablePath) {
     await tap(p, '.meter');
     const link = await p.locator('#shared-review').getAttribute('href');
     assert.equal(new URL(link).origin, sites.main);
+    await tap(p, '[data-act=scan]');
+    await p.locator('#scan-panel svg').waitFor();
+    await fits(p);
+    await tap(p, '[data-act=scan]');
+    assert.ok(await p.locator('.report-table').isVisible());
     const [reader] = await Promise.all([p.waitForEvent('popup'), tap(p, '#shared-review')]);
     await tap(reader, '[data-act=begin]');
     await tap(reader, '#confirm-read');

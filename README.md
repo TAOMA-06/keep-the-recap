@@ -24,7 +24,9 @@ Use a recent desktop Chrome with pop-ups allowed for the review site. No account
 4. Toggle **Desktop** and **Mobile** on Inkline. Open the image label to compare the selected files. Its older `picture` source still chooses the portrait at 390 CSS pixels.
 5. Choose **Fix mobile image**. Confirm on the publisher’s own origin. Check **6/6**, the preserved story and the two published alternatives. Download the JSON report for the individual readings.
 
-Open **View report** and **Copy link** once all three pages have returned readings. Open that link in a second browser and choose which sites to ask. It runs a fresh, read-only check on the same public demo editions. For example, share it at 5/6 and fix the mobile source in the first browser. **Recheck all** in the second browser now reads 6/6. The original JSON remains a dated snapshot. A partial review with a missing publisher has no combined link.
+Open **View report** once all three pages have returned readings. Choose **QR code** on a computer to scan the link on a phone, or **Copy link** for a second browser. The new reader chooses which sites to ask. It runs a fresh, read-only check on the same public demo editions. For example, share it at 5/6 and fix the mobile source in the first browser. **Recheck all** in the second browser now reads 6/6. The original JSON remains a dated snapshot. A partial review with a missing publisher has no combined link.
+
+**For an editor or attendee**, choose **Print** to keep a one-page record or save a PDF in the browser. The printout lists the file each width selected, the observed words, time, revision and what still needs attention. It leaves the portrait and conversation out. When there is a share link, a local encoder draws its QR code. The ordinary link also works without the encoder.
 
 For another outcome, restart and choose **Change wording** before an edit. A past-event notice leaves the portrait alone. Mixed use needs a person. **Decline** records the editor’s decision without altering the image. Reloading restores access to the same demo editions in this tab after renewed consent. **Restart** creates new editions.
 
