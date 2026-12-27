@@ -1,0 +1,113 @@
+#placement-check {
+  max-width: 920px;
+}
+#placement-check [hidden] {
+  display: none;
+}
+#placement-check .ktr-panel {
+  margin: 16px 0;
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  padding: clamp(16px, 3vw, 30px);
+}
+#placement-check .ktr-header,
+#placement-check .ktr-run,
+#placement-check .ktr-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+#placement-check .ktr-header {
+  justify-content: space-between;
+}
+#placement-check h2 {
+  margin: 0;
+  line-height: 1.3;
+  font-size: 20px;
+}
+#placement-check .ktr-controls {
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  gap: 14px 18px;
+  align-items: center;
+  border-block: 1px solid #dcdcde;
+  margin: 22px 0 18px;
+  padding: 18px 0;
+}
+#placement-check label,
+#ktr-label,
+#ktr-result {
+  font-weight: 600;
+}
+#ktr-target {
+  width: fit-content;
+  max-width: 100%;
+}
+#placement-check :is(#ktr-file, h2, code, #ktr-cards span) {
+  overflow-wrap: anywhere;
+}
+#placement-check #ktr-result {
+  margin: 20px 0 0;
+  font-size: 15px;
+}
+#ktr-cards:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+#ktr-cards section {
+  padding: 16px;
+  background: #f6f7f7;
+  border-radius: 5px;
+}
+#ktr-cards h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+#ktr-cards img {
+  width: 100%;
+  object-fit: contain;
+  display: block;
+  height: clamp(150px, 22vw, 238px);
+  margin-bottom: 12px;
+  background: #e8eaed;
+}
+#ktr-cards strong,
+#ktr-cards span {
+  display: block;
+  margin-bottom: 5px;
+}
+#ktr-cards .ktr-match strong {
+  color: #146139;
+}
+#ktr-cards .ktr-mismatch strong,
+#ktr-cards .ktr-unknown strong {
+  color: #9b3317;
+}
+#ktr-cards summary {
+  cursor: pointer;
+  color: #165e96;
+  width: fit-content;
+  padding: 4px 0;
+}
+#ktr-cards code {
+  display: block;
+  line-height: 1.5;
+}
+#placement-check .ktr-note {
+  max-width: 92ch;
+  color: #50575e;
+}
+@media (max-width: 700px) {
+  #placement-check .ktr-controls,
+  #ktr-cards:not(:empty) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #placement-check .button {
+    white-space: normal;
+  }
+}

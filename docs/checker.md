@@ -2,6 +2,10 @@
 
 An image editor can update a default `img` and miss a media-specific `source`. [Try three live HTML samples](https://keep-the-recap.taomahj.chatgpt.site/kit/) or use these tools on a page you control.
 
+## For a WordPress editor
+
+[Install the plugin or try the disposable WordPress example](../integrations/wordpress/README.md). Select a published image and the intended photo in the Media Library. The plugin uses this same probe and checks all the file sizes registered for the chosen attachment. In the repaired example WordPress serves a generated 300 px image on mobile. A single-URL comparison flags that file. The attachment comparison accepts it and still catches an unrelated portrait.
+
 ## For a publisher running a release check
 
 Install the repository’s development dependencies with `npm ci`. Use a local Chrome or install the Playwright Chromium build. Run a single check on an authorized URL. This command runs on your machine, in fresh browser contexts with page scripts enabled.

@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-12-27T17:24:35.620Z",
+  "browser": "159.0.8154.112",
+  "environment": "Isolated local WordPress Playground. Synthetic posts and media, signed-in admin, 1280 and 390 CSS pixels.",
+  "cases": [
+    {
+      "scenario": "mobile gap",
+      "selected": [
+        "prints.webp",
+        "portrait.webp"
+      ],
+      "results": [
+        "match",
+        "mismatch"
+      ],
+      "verified": false
+    },
+    {
+      "scenario": "repaired",
+      "selected": [
+        "prints.webp",
+        "prints-300x200.webp"
+      ],
+      "results": [
+        "match",
+        "match"
+      ],
+      "verified": true
+    },
+    {
+      "scenario": "missing",
+      "selected": [
+        "prints.webp",
+        null
+      ],
+      "results": [
+        "match",
+        "unknown"
+      ],
+      "verified": false
+    }
+  ]
+}

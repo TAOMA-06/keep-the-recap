@@ -69,7 +69,7 @@ The browser test starts isolated sites on ports 5273–5275. Set `REVIEW_BROWSER
 
 ## Reuse the checker
 
-A publisher can [download one JavaScript file](https://keep-the-recap.taomahj.chatgpt.site/kit/placement-check.js) or run a [local command](docs/checker.md). The checker has no model dependency. The [example lab](https://keep-the-recap.taomahj.chatgpt.site/kit/) includes a mismatch, a repaired source and an unavailable image.
+A publisher can [download one JavaScript file](https://keep-the-recap.taomahj.chatgpt.site/kit/placement-check.js) or run a [local command](docs/checker.md). The checker has no model dependency. The [WordPress plugin](integrations/wordpress/README.md) lets an editor choose a Media Library photo and verify its registered sizes against a published post, without writing selectors. The [example lab](https://keep-the-recap.taomahj.chatgpt.site/kit/) includes a mismatch, a repaired source and an unavailable image.
 
 ## Deploy
 
