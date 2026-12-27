@@ -24,7 +24,7 @@ Run `npm test` for the 12 logic tests and `npm run test:browser` for the local C
 
 A cold run on the deployed sites used `npm run test:live`. This creates new synthetic editions, changes them, exercises chat and compares six full-page loads to the report. It does not touch real publications. Hosting can generate its own browser challenge traffic after a user opts in. The suite counts all pre-consent traffic, checks the application’s actual edit requests separately, and rejects other unexpected partner POST requests.
 
-The same suite can use Playwright’s Firefox and WebKit engines. These tests run on Linux. Physical iPhone and Safari testing remains separate.
+On 27 December 2026 the local suite passed in Chrome 159.0.8154.112, Playwright Firefox 162.0.1 and Playwright WebKit 27.2 on Linux. The deployed site also passed the live suite in Chrome that day. This is desktop engine and viewport coverage. Physical iPhone testing remains separate.
 
 ```sh
 npx playwright install firefox webkit
@@ -76,6 +76,8 @@ npm run test:router
 ```
 
 ## Open Agentic Web conformance
+
+[Results for the three public sites](proof/conformance.json) record one developer run on 27 December 2026. Each result was PASS with 27 passes and one informational check. P4 found no agent-callable irreversible action. Approval happens separately in the publisher window and the browser suite exercises that flow. The report lists the checker revision, dates, URLs and check statuses. It does not represent a decision from the organizers.
 
 Use a separate checkout of the [organizer’s checker](https://github.com/cognizant-ai-labs/agentic-web/tree/a5efcf59148eebb7f37a97874532f9f6d03637df/conformance) with Node 22 and Chrome. Run the full page check on all three sites. The checker can perform actions, so run it on a test deployment or on these synthetic demo publishers only.
 

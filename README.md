@@ -8,6 +8,12 @@ A workshop attendee says yes to an event story. The same portrait turns up besid
 
 This browser application lets those sites explain the current use and offer an approved alternative. Each publisher makes its own edit. Then the browser reopens each page at two widths. A successful save can leave a separate mobile image behind.
 
+**See the missed photo in one check.** [Open the shared review](https://keep-the-recap.taomahj.chatgpt.site/review/8752270d6518fea55fbb37fb33f6fb19.8437d4a0685ec7daf545bc6cc437c774), choose **Recheck live pages** and allow both publishers. Switch between Desktop and Mobile on Inkline. You can also [check the corrected example](https://keep-the-recap.taomahj.chatgpt.site/review/c1dbaffce834f599672ba82443e32097.715c1c4afee5c765ff68cf74f3ce1e6e). Both links fetch current readings on separate, read-only sets of demo pages.
+
+[![The journal keeps the portrait, the school shows a studio, and the sponsor's old mobile source leaves one of six views unresolved.](docs/proof/mobile-gap.png)](https://keep-the-recap.taomahj.chatgpt.site/review/8752270d6518fea55fbb37fb33f6fb19.8437d4a0685ec7daf545bc6cc437c774)
+
+[Reproduce the result at four widths](docs/recheck.md) · [Test the full flow](docs/testing.md) · [Integrate the checker](docs/checker.md)
+
 ## Try the case
 
 Use a recent desktop Chrome with pop-ups allowed for the review site. No account or model key is needed. This is a sandbox with a fictional adult, original AI-generated photographs and three working sites. You play the participant and both demo editors.

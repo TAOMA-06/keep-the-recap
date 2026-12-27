@@ -1,0 +1,36 @@
+{
+  "url": "https://recap-press.taomahj.chatgpt.site/edition/8437d4a0685ec7daf545bc6cc437c774",
+  "expected": "https://recap-press.taomahj.chatgpt.site/images/prints.webp",
+  "checkedAt": "2026-12-27T17:04:18.024Z",
+  "verified": false,
+  "results": [
+    {
+      "width": 1280,
+      "currentSrc": "https://recap-press.taomahj.chatgpt.site/images/prints.webp",
+      "naturalWidth": 1536,
+      "naturalHeight": 1024,
+      "status": "match"
+    },
+    {
+      "width": 601,
+      "currentSrc": "https://recap-press.taomahj.chatgpt.site/images/prints.webp",
+      "naturalWidth": 1536,
+      "naturalHeight": 1024,
+      "status": "match"
+    },
+    {
+      "width": 600,
+      "currentSrc": "https://recap-press.taomahj.chatgpt.site/images/portrait.webp",
+      "naturalWidth": 1536,
+      "naturalHeight": 1024,
+      "status": "mismatch"
+    },
+    {
+      "width": 390,
+      "currentSrc": "https://recap-press.taomahj.chatgpt.site/images/portrait.webp",
+      "naturalWidth": 1536,
+      "naturalHeight": 1024,
+      "status": "mismatch"
+    }
+  ]
+}

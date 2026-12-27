@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "recheck": "https://keep-the-recap.taomahj.chatgpt.site/review/8752270d6518fea55fbb37fb33f6fb19.8437d4a0685ec7daf545bc6cc437c774",
+  "project": "Keep the Recap",
+  "choice": "Keep the portrait for the event recap. Replace it for enrollment and sponsorship.",
+  "limits": "Three fictional pages. Same-origin browser checks of currentSrc and decoded dimensions at two CSS widths. No conclusion about other URLs, widths or copies.",
+  "points": 5,
+  "complete": false,
+  "placements": [
+    {
+      "publisher": "Print Weekend",
+      "page": "https://keep-the-recap.taomahj.chatgpt.site/edition",
+      "access": "local",
+      "state": "keep",
+      "matchedWidths": 2,
+      "expected": "portrait",
+      "revision": 0,
+      "checkedAt": "2026-12-27T17:03:12.800Z",
+      "editor": "pending",
+      "words": [
+        "One weekend, 86 prints.",
+        "From first pulls to the final pin-up, here’s what we made together on Saturday.",
+        "View the weekend gallery"
+      ],
+      "reason": "The page looks back at a past event.",
+      "quote": "View the weekend gallery",
+      "purpose": "recap",
+      "observations": [
+        {
+          "width": 1280,
+          "currentSrc": "https://keep-the-recap.taomahj.chatgpt.site/images/portrait.webp",
+          "naturalWidth": 1536,
+          "naturalHeight": 1024,
+          "match": true
+        },
+        {
+          "width": 390,
+          "currentSrc": "https://keep-the-recap.taomahj.chatgpt.site/images/portrait.webp",
+          "naturalWidth": 1536,
+          "naturalHeight": 1024,
+          "match": true
+        }
+      ]
+    },
+    {
+      "publisher": "Northbank Print School",
+      "page": "https://recap-school.taomahj.chatgpt.site/edition/8752270d6518fea55fbb37fb33f6fb19",
+      "access": "allowed",
+      "state": "done",
+      "matchedWidths": 2,
+      "expected": "studio",
+      "revision": 1,
+      "checkedAt": "2026-12-27T17:03:13.394Z",
+      "editor": "saved",
+      "words": [
+        "Make your first print.",
+        "Join our next six-week evening course. No experience needed.",
+        "Apply for the next class"
+      ],
+      "reason": "The page invites future students to sign up.",
+      "quote": "Apply for the next class",
+      "purpose": "enroll",
+      "observations": [
+        {
+          "width": 1280,
+          "currentSrc": "https://recap-school.taomahj.chatgpt.site/images/studio.webp",
+          "naturalWidth": 1536,
+          "naturalHeight": 1024,
+          "match": true
+        },
+        {
+          "width": 390,
+          "currentSrc": "https://recap-school.taomahj.chatgpt.site/images/studio.webp",
+          "naturalWidth": 1536,
+          "naturalHeight": 1024,
+          "match": true
+        }
+      ]
+    },
+    {
+      "publisher": "Inkline Editions",
+      "page": "https://recap-press.taomahj.chatgpt.site/edition/8437d4a0685ec7daf545bc6cc437c774",
+      "access": "allowed",
+      "state": "narrow",
+      "matchedWidths": 1,
+      "expected": "prints",
+      "revision": 1,
+      "checkedAt": "2026-12-27T17:03:13.346Z",
+      "editor": "saved",
+      "words": [
+        "Your brand, in print.",
+        "Put your logo on the next run of posters. Support a weekend of independent printmaking.",
+        "Become a sponsor"
+      ],
+      "reason": "The page invites a brand to support the event.",
+      "quote": "Become a sponsor",
+      "purpose": "sponsor",
+      "observations": [
+        {
+          "width": 1280,
+          "currentSrc": "https://recap-press.taomahj.chatgpt.site/images/prints.webp",
+          "naturalWidth": 1536,
+          "naturalHeight": 1024,
+          "match": true
+        },
+        {
+          "width": 390,
+          "currentSrc": "https://recap-press.taomahj.chatgpt.site/images/portrait.webp",
+          "naturalWidth": 1536,
+          "naturalHeight": 1024,
+          "match": false
+        }
+      ]
+    }
+  ],
+  "activity": [
+    {
+      "time": "2026-12-27T17:02:58.667Z",
+      "label": "Northbank Print School",
+      "description": "Permission to read this review."
+    },
+    {
+      "time": "2026-12-27T17:02:58.667Z",
+      "label": "Inkline Editions",
+      "description": "Permission to read this review."
+    },
+    {
+      "time": "2026-12-27T17:03:00.542Z",
+      "label": "Reading Northbank Print School",
+      "description": "Allowed a fixed question and this publisher’s case ID."
+    },
+    {
+      "time": "2026-12-27T17:03:00.543Z",
+      "label": "Reading Inkline Editions",
+      "description": "Allowed a fixed question and this publisher’s case ID."
+    },
+    {
+      "time": "2026-12-27T17:03:03.662Z",
+      "label": "Partner network · inkline",
+      "description": "From recap-press.taomahj.chatgpt.site · running in this browser."
+    },
+    {
+      "time": "2026-12-27T17:03:03.782Z",
+      "label": "Partner network · northbank",
+      "description": "From recap-school.taomahj.chatgpt.site · running in this browser."
+    },
+    {
+      "time": "2026-12-27T17:03:05.790Z",
+      "label": "Print Weekend · revision 0",
+      "description": "1280 px — portrait.webp · 390 px — portrait.webp"
+    },
+    {
+      "time": "2026-12-27T17:03:05.790Z",
+      "label": "Northbank Print School · revision 0",
+      "description": "1280 px — portrait.webp · 390 px — portrait.webp"
+    },
+    {
+      "time": "2026-12-27T17:03:05.790Z",
+      "label": "Inkline Editions · revision 0",
+      "description": "1280 px — portrait.webp · 390 px — portrait.webp"
+    },
+    {
+      "time": "2026-12-27T17:03:05.790Z",
+      "label": "Review checked",
+      "description": "2 of 6 views matched the requested use."
+    },
+    {
+      "time": "2026-12-27T17:03:07.736Z",
+      "label": "Northbank Print School · editor",
+      "description": "Saved"
+    },
+    {
+      "time": "2026-12-27T17:03:08.194Z",
+      "label": "Reading Northbank Print School",
+      "description": "Allowed a fixed question and this publisher’s case ID."
+    },
+    {
+      "time": "2026-12-27T17:03:08.194Z",
+      "label": "Partner network · northbank",
+      "description": "From recap-school.taomahj.chatgpt.site · running in this browser."
+    },
+    {
+      "time": "2026-12-27T17:03:08.197Z",
+      "label": "Reading Inkline Editions",
+      "description": "Allowed a fixed question and this publisher’s case ID."
+    },
+    {
+      "time": "2026-12-27T17:03:08.197Z",
+      "label": "Partner network · inkline",
+      "description": "From recap-press.taomahj.chatgpt.site · running in this browser."
+    },
+    {
+      "time": "2026-12-27T17:03:09.908Z",
+      "label": "Print Weekend · revision 0",
+      "description": "1280 px — portrait.webp · 390 px — portrait.webp"
+    },
+    {
+      "time": "2026-12-27T17:03:09.909Z",
+      "label": "Northbank Print School · revision 1",
+      "description": "1280 px — studio.webp · 390 px — studio.webp"
+    },
+    {
+      "time": "2026-12-27T17:03:09.909Z",
+      "label": "Inkline Editions · revision 0",
+      "description": "1280 px — portrait.webp · 390 px — portrait.webp"
+    },
+    {
+      "time": "2026-12-27T17:03:09.909Z",
+      "label": "Review checked",
+      "description": "4 of 6 views matched the requested use."
+    },
+    {
+      "time": "2026-12-27T17:03:11.806Z",
+      "label": "Inkline Editions · editor",
+      "description": "Saved"
+    },
+    {
+      "time": "2026-12-27T17:03:12.249Z",
+      "label": "Reading Inkline Editions",
+      "description": "Allowed a fixed question and this publisher’s case ID."
+    },
+    {
+      "time": "2026-12-27T17:03:12.250Z",
+      "label": "Partner network · inkline",
+      "description": "From recap-press.taomahj.chatgpt.site · running in this browser."
+    },
+    {
+      "time": "2026-12-27T17:03:12.251Z",
+      "label": "Reading Northbank Print School",
+      "description": "Allowed a fixed question and this publisher’s case ID."
+    },
+    {
+      "time": "2026-12-27T17:03:12.251Z",
+      "label": "Partner network · northbank",
+      "description": "From recap-school.taomahj.chatgpt.site · running in this browser."
+    },
+    {
+      "time": "2026-12-27T17:03:14.043Z",
+      "label": "Print Weekend · revision 0",
+      "description": "1280 px — portrait.webp · 390 px — portrait.webp"
+    },
+    {
+      "time": "2026-12-27T17:03:14.043Z",
+      "label": "Northbank Print School · revision 1",
+      "description": "1280 px — studio.webp · 390 px — studio.webp"
+    },
+    {
+      "time": "2026-12-27T17:03:14.043Z",
+      "label": "Inkline Editions · revision 1",
+      "description": "1280 px — prints.webp · 390 px — portrait.webp"
+    },
+    {
+      "time": "2026-12-27T17:03:14.043Z",
+      "label": "Review checked",
+      "description": "5 of 6 views matched the requested use."
+    }
+  ]
+}
