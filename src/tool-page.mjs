@@ -1,4 +1,4 @@
-import { icon, esc, link, subjects } from '../public/lib/editions.js';
+import { icon, esc, link, printPicture } from '../public/lib/editions.js';
 const snippet = `import { probeResponsiveImage } from './placement-check.js';
 
 const check = await probeResponsiveImage({
@@ -15,8 +15,7 @@ export function kitSample(mode) {
   const file = mode === 'fixed' ? 'prints' : mode === 'missing' ? 'absent' : 'portrait';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Responsive print · Sample publication</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/kit/kit.css"></head>
-  <body class="sample-page"><main><h1>Print Weekend</h1><picture><source media="(max-width: 600px)" srcset="/images/${file}.webp">
-  <img src="/images/prints.webp" data-photo alt="${subjects.prints}"></picture><p>This example uses a separate image at 600 pixels and below.</p></main></body></html>`;
+  <body class="sample-page"><main><h1>Print Weekend</h1>${printPicture('prints', file, 'data-photo')}<p>This example uses a separate image at 600 pixels and below.</p></main></body></html>`;
 }
 export function kitHTML() {
   return `<main class="wrap toolkit" id="content">

@@ -4,13 +4,16 @@ All of the publishers, the photo subject and the scenarios are fictional. These 
 
 ## Website behavior
 
-Run `npm test` for the 11 logic tests and `npm run test:browser` for the local Chrome suite. The latter creates three origins with isolated SQLite databases and discards them on exit. Tests cover the following cases.
+Run `npm test` for the 12 logic tests and `npm run test:browser` for the local Chrome suite. The latter creates three origins with isolated SQLite databases and discards them on exit. Tests cover the following cases.
 
 | Exercise | Observable result |
 | --- | --- |
 | Withhold the sponsor’s permission | Zero requests to that origin, both before permission and while checking the other pages |
 | Approve school and sponsor main image | 2/6 → 4/6 → 5/6. Desktop selects prints. Mobile still selects the portrait. |
 | Approve the separate narrow image | 6/6. The read-only journal still selects the portrait. |
+| Share a recheck link at 5/6 | An independent browser has no editor controls, asks for its own permission, and sees 6/6 on recheck only after the first editor makes the narrow change. |
+| Check the real sponsor page at 601, 600, 390 and 1280 px | At the 5/6 stage, both the source and its accessible description switch with the viewport. |
+| Ask for only one publisher, then give a negative instruction | Only that publisher can be enabled on the first turn. The phrase “Don’t contact Inkline” pauses both grants, with no model or publication call for that message. The next selection starts unchecked. |
 | Open the six published views from a report | Fresh page loads select the expected URLs. No edit capability is present in the file. |
 | Refresh, then restart | The first read restores this tab’s edited publications. A new case starts from the original portrait. |
 | Decline or switch the copy | A decline leaves the file intact. A retrospective changes the suggestion. Mixed use is deferred. |
@@ -21,7 +24,15 @@ Run `npm test` for the 11 logic tests and `npm run test:browser` for the local C
 
 A cold run on the deployed sites used `npm run test:live`. This creates new synthetic editions, changes them, exercises chat and compares six full-page loads to the report. It does not touch real publications. Hosting can generate its own browser challenge traffic after a user opts in. The suite counts all pre-consent traffic, checks the application’s actual edit requests separately, and rejects other unexpected partner POST requests.
 
-The local suite also checks page overflow at 320, 390, 760, 940, 980 and 1280 CSS pixels. It runs automated axe WCAG A and AA checks on the initial screen, consent, review, checker and published editions. Automated checks do not establish accessibility conformance.
+The same suite can use Playwright’s Firefox and WebKit engines. These tests run on Linux. Physical iPhone and Safari testing remains separate.
+
+```sh
+npx playwright install firefox webkit
+REVIEW_BROWSER=firefox npm run test:browser
+REVIEW_BROWSER=webkit npm run test:browser
+```
+
+The local suite also checks page overflow at 320, 390, 760, 940, 980 and 1280 CSS pixels. It runs automated axe WCAG A and AA checks on the initial screen, consent, review, sharing dialog, read-only result, checker and published editions. Automated checks do not establish accessibility conformance.
 
 ## Purpose comparison
 

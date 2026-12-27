@@ -4,11 +4,13 @@ import {
   partners,
   keys,
   publicId,
+  readOnlyIds,
   requestText,
   purposeNames,
   esc,
   icon,
 } from './lib/editions.js';
+import { requestedScope } from './lib/scope.js';
 import { intro, badge } from './lib/templates.js';
 import {
   board,
@@ -43,6 +45,11 @@ const usedQuestion = 'Check the photo on all three sites.';
 let guidedEngine;
 const recordKey = 'print-weekend-sandbox-v1';
 async function initCase(reset = false) {
+  const idsFromLink = main && readOnlyIds(location.pathname);
+  if (idsFromLink) {
+    record = { allowed: null, ids: idsFromLink, shared: true };
+    return;
+  }
   let secrets = null;
   try {
     if (!reset) secrets = JSON.parse(sessionStorage.getItem(recordKey));
@@ -74,9 +81,9 @@ function modal(html, cls = '') {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
-function askAccess() {
+function askAccess(sites = null) {
   return new Promise((resolve) => {
-    modal(permission(record));
+    modal(permission(record, sites));
     let confirmed = false;
     dialog.addEventListener('close', () => resolve(confirmed), { once: true });
     $('#confirm-read').onclick = () => {
@@ -137,16 +144,23 @@ async function run(question, withKey = false) {
   const inspected = new Set();
   const withheld = new Set();
   const notes = [];
+  const { sites, choose } = requestedScope(question);
+  let accessDecision;
   engine.onConsent = async (info) => {
     const k = partners.find((k) => new URL(origins[k]).host === info.peerOrigin);
     if (!main || !k || info.kind !== 'network' || contacted.has(k)) return 'decline';
+    if (choose || (sites && !sites[k])) {
+      log(editions[k].name, 'Outside the requested sites. No read sent.');
+      return 'decline';
+    }
     if (info.requestText.trim() !== requestText) {
       withheld.add(k);
       log(editions[k].name, 'Blocked a different question. Only the approved wording may be sent.');
       return 'decline';
     }
     if (!record.allowed) {
-      const ok = await askAccess();
+      accessDecision ||= askAccess(sites);
+      const ok = await accessDecision;
       if (!ok) record.allowed = { school: false, press: false };
     }
     if (!allowed(k)) return 'decline';
@@ -173,7 +187,11 @@ async function run(question, withKey = false) {
     if (e.phase === 'end' && e.status === 'error') notes.push(e.kind);
   };
   engine.trace.addEventListener('event', trace);
-  const ids = main ? Object.fromEntries(partners.map((k) => [k + '_case', record.ids[k]])) : {};
+  const ids = main
+    ? Object.fromEntries(
+        partners.filter((k) => !sites || sites[k]).map((k) => [k + '_case', record.ids[k]]),
+      )
+    : {};
   try {
     if (!engine.top) await engine.loadTop();
     const result = await engine.runTurn(question, { slyData: ids });
@@ -247,7 +265,8 @@ setActionWindowPrompt(({ url }) => {
 });
 
 async function edit(k, context = false) {
-  if (!main || busy || !partners.includes(k) || !allowed(k) || !evidence[k]?.verified) return;
+  if (!main || record.shared || busy || !partners.includes(k) || !allowed(k) || !evidence[k]?.verified)
+    return;
   if (dialog.open) dialog.close();
   const observed = evidence[k],
     op = context ? 'context' : observed.wide === 'portrait' ? 'replace' : 'narrow';
@@ -332,6 +351,26 @@ async function ask(question) {
   message(question, 'person');
   const response = message('Checking…');
   try {
+    if (main && requestedScope(question).choose) {
+      // Complex exclusions are a poor fit for a keyword planner. Pause the
+      // previous grants and offer an explicit selection before any new call.
+      record.allowed = { school: false, press: false };
+      for (const k of partners) delete evidence[k];
+      guidedEngine = null;
+      log('Partner access paused', 'Choose which publishers can receive another read.');
+      refresh();
+      response.textContent =
+        'I paused both publishers. No request was sent for this message. Choose the sites you want to include in a guided check.';
+      const select = document.createElement('button');
+      select.className = 'outline';
+      select.textContent = 'Choose sites';
+      select.onclick = () => {
+        chat.close();
+        check({ access: true });
+      };
+      $('.messages').append(select);
+      return;
+    }
     const userRouter = custom;
     const { text, fresh, attempts, withheld } = await run(question, true);
     if (userRouter) {
@@ -444,7 +483,7 @@ function download() {
 }
 function home() {
   active = false;
-  content.innerHTML = intro();
+  content.innerHTML = intro(record.shared);
   window.scrollTo(0, 0);
   if (Object.keys(evidence).length) {
     const btn = $('[data-act="begin"]');
@@ -523,20 +562,42 @@ document.addEventListener('click', async (event) => {
     case 'log':
       modal(activity());
       break;
+    case 'copy-link': {
+      const link = $('#shared-review');
+      if (!link) break;
+      try {
+        await navigator.clipboard.writeText(link.href);
+        b.textContent = 'Link copied';
+      } catch {
+        const input = $('#copy-fallback');
+        if (!input) break;
+        input.value = link.href;
+        input.hidden = false;
+        input.focus();
+        input.select();
+        b.textContent = 'Select and copy below';
+      }
+      break;
+    }
     case 'download':
       download();
       break;
     case 'reset':
+      if (record.shared) break;
       modal(
         modalHead('Start a new review?') +
           '<p>New demo pages will start with the original portrait. Your previous links stay readable, but this tab will lose editing access to them.</p><div class="row"><button class="plain" data-close>Cancel</button><button class="primary" data-act="fresh">Start over</button></div>',
       );
       break;
     case 'fresh':
+      if (record.shared) break;
       dialog.close();
       guidedEngine = null;
       events = [];
       evidence = {};
+      for (const n of $('.messages').querySelectorAll(':scope > :nth-child(n+3)')) n.remove();
+      $('.suggestions').hidden = false;
+      $('#question').value = '';
       await initCase(true);
       home();
       break;

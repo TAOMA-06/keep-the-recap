@@ -1,4 +1,5 @@
 import { requestText } from '../public/lib/editions.js';
+import { requestedScope } from '../public/lib/scope.js';
 
 // A narrow deterministic policy over the available OpenAI tools, with a TF-IDF
 // purpose model in the browser. No generated facts or pre-recorded tool results.
@@ -78,22 +79,19 @@ export function plan({ messages, tools = [] }) {
   if (!available.has(check) && !available.has('journal_reader'))
     return 'This publication does not expose an image check to this caller.';
   if (!available.has('school_reader')) return use([check]);
-  const school = /northbank|course|college|student|apply|school|enrol|admission/i.test(q);
-  const press = /inkline|press|sponsor|brand|logo/i.test(q);
-  const recap = /weekend|journal|recap|event/i.test(q);
+  const { sites, choose } = requestedScope(q);
+  if (choose) return 'No partner contacted. Select the sites in Access before checking.';
   if (
-    /check|review|compare|three|photo|where|place|all|show|look|which|mobile|desktop|find|inspect|what|audit|ad(s)?\b/i.test(
+    /\b(check|review|compare|three|photos?|where|place\w*|all|show|look|which|mobile|desktop|find|inspect|what|audit|ads?)\b/i.test(
       q,
     ) ||
-    school ||
-    press ||
-    recap
+    sites
   ) {
-    const all = /all|three/i.test(q) || (!school && !press && !recap);
+    const wants = sites || { main: true, school: true, press: true };
     return use([
-      ...(all && available.has('journal_reader') ? ['journal_reader'] : recap || all ? [check] : []),
-      ...(all || school ? ['school_reader'] : []),
-      ...(all || press ? ['press_reader'] : []),
+      ...(wants.main ? [available.has('journal_reader') ? 'journal_reader' : check] : []),
+      ...(wants.school ? ['school_reader'] : []),
+      ...(wants.press ? ['press_reader'] : []),
     ]);
   }
   return use([policy]);

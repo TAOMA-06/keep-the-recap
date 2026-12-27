@@ -12,14 +12,14 @@ export function homePreview(k) {
    <span class="composition"><span class="typeprint">${e.title}</span> ${photo('portrait')}</span>
  </button>`;
 }
-export function intro() {
+export function intro(shared = false) {
   return `<section class="hero wrap">
     <div class="story">
-      <span class="eyebrow"><span class="dash"></span> Photo consent review</span>
+      <span class="eyebrow"><span class="dash"></span> ${shared ? 'Shared review · Read only' : 'Photo consent review'}</span>
       <h1>Keep me in the recap.<br><em>Take me out of the ads.</em></h1>
-      <p>One photo from Print Weekend ended up on three sites. Check how each site uses it and ask for changes where it counts.</p>
-      <div class="hero-actions"><button class="primary large" data-act="begin">Review photo uses ${icon('arrow-right', 21)}</button>
-        <button class="plain" data-act="about">${icon('circle-help', 18)} How it works</button></div>
+      <p>${shared ? 'Someone shared three workshop pages with you. Check what they show now. This link lets you read the pages without editing them.' : 'One photo from Print Weekend ended up on three sites. Check how each site uses it and ask for changes where it counts.'}</p>
+      <div class="hero-actions"><button class="primary large" data-act="begin">${shared ? 'Recheck live pages' : 'Review photo uses'} ${icon('arrow-right', 21)}</button>
+        ${shared ? `<a class="plain" href="/">${icon('arrow-up-right', 18)} Try the editable demo</a>` : `<button class="plain" data-act="about">${icon('circle-help', 18)} How it works</button>`}</div>
     </div>
     <figure class="print"><div class="mat">${photo('portrait', 'fetchpriority="high" width="1536" height="1024"')}<div class="focus-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
       <figcaption><span>Print Weekend <i>/</i> Saturday session</span><span class="code">PW_024</span></figcaption>

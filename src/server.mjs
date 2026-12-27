@@ -2,7 +2,7 @@ import { kitSample } from './tool-page.mjs';
 import { stateFor, decide } from './editorial.mjs';
 import { completion } from './planner.mjs';
 import { page } from './pages.mjs';
-import { idPattern, blank } from '../public/lib/editions.js';
+import { idPattern, blank, readOnlyIds } from '../public/lib/editions.js';
 const common = {
   'referrer-policy': 'no-referrer',
   'x-content-type-options': 'nosniff',
@@ -91,6 +91,7 @@ export async function handle(req, db, { site, origins }, asset) {
   }
   if (req.method !== 'GET') return fail('Unsupported method.', 405);
   if (path === '/') return html(page(site, 'home', blank(), origins));
+  if (site === 'main' && readOnlyIds(path)) return html(page(site, 'shared', blank(), origins));
   if (path === '/edition' || (area === 'edition' && extra === undefined && idPattern.test(id))) {
     const state = await stateFor(db, id);
     return html(page(site, 'edition', state, origins), true);
@@ -101,6 +102,6 @@ export async function handle(req, db, { site, origins }, asset) {
   if (path === '/favicon.ico') return asset('/mark.svg');
   if (path === '/health') return Response.json({ ok: true, site }, { headers: privateHeaders });
   if (path === '/robots.txt')
-    return new Response('User-agent: *\nDisallow: /edition/\n', { headers: common });
+    return new Response('User-agent: *\nDisallow: /edition/\nDisallow: /review/\n', { headers: common });
   return (await asset(path)) || fail('Page not found.', 404);
 }

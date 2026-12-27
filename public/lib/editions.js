@@ -117,7 +117,37 @@ export const esc = (input) =>
 export const icon = (name, size = 18) =>
   `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
 export const photo = (id, extra = '') => `<img src="/images/${id}.webp" alt="${subjects[id]}" ${extra}>`;
+export function sourceLabel(wide, narrow, text) {
+  if (wide === narrow) return text(wide);
+  return `<span class="source-wide">${text(wide)}</span><span class="source-small">${text(narrow)}</span>`;
+}
+// A picture has a single img element. When the actual artwork differs across
+// its source breakpoint, the accessible name must follow the selected picture.
+export function printPicture(wide, narrow, extra = '') {
+  const differs = wide !== narrow;
+  const label = differs
+    ? `<span id="print-picture-label" class="sr">${sourceLabel(wide, narrow, (name) => subjects[name] || 'Image unavailable')}</span>`
+    : '';
+  const img = differs
+    ? `<img src="/images/${wide}.webp" alt="Print Weekend workshop photograph" aria-labelledby="print-picture-label" ${extra}>`
+    : photo(wide, extra);
+  return `<picture><source media="(max-width: 600px)" srcset="/images/${narrow}.webp">${img}</picture>${label}`;
+}
 export const link = (href, text, cls = '') =>
   `<a href="${esc(href)}" target="_blank" rel="noreferrer" class="${cls}">${text}${icon('arrow-up-right', 16)}</a>`;
 export const initialPath = '/edition';
 export const editionPath = (id) => (idPattern.test(id) ? '/edition/' + id : initialPath);
+
+// An invitation identifies two public editions. The recipient chooses whether
+// to run a fresh check. Results, editor capabilities and chat do not travel.
+export function readOnlyPath(ids) {
+  if (!partners.every((k) => typeof ids?.[k] === 'string' && idPattern.test(ids[k]))) return null;
+  return '/review/' + ids.school + '.' + ids.press;
+}
+
+export function readOnlyIds(path) {
+  if (typeof path !== 'string' || !path.startsWith('/review/')) return null;
+  const [school, press] = path.slice(8).split('.');
+  const ids = { school, press };
+  return readOnlyPath(ids) === path ? ids : null;
+}

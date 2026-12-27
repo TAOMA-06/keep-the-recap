@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 import { existsSync, readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
@@ -9,12 +9,19 @@ import { completion } from '../src/planner.mjs';
 
 const live = process.argv.includes('--live');
 if (!live) process.env.PORT ||= '5273';
-const slow = live ? 70000 : 15000;
+const engine = process.env.REVIEW_BROWSER || 'chromium';
+const engines = { chromium, firefox, webkit };
+if (!Object.hasOwn(engines, engine)) throw Error('Use chromium, firefox or webkit.');
+const slow = live ? 70000 : 24000;
 const urls = origins(!live);
 const stop = live ? () => {} : await serve(urls, true);
 const systemChrome = '/usr/bin/google-chrome';
 const executablePath = process.env.CHROME_PATH || (existsSync(systemChrome) ? systemChrome : undefined);
-const browser = await chromium.launch({ headless: true, executablePath, chromiumSandbox: true });
+const browser = await engines[engine].launch({
+  headless: true,
+  ...(engine === 'chromium' ? { executablePath, chromiumSandbox: true } : {}),
+});
+console.log('Review browser', engine, browser.version());
 const failures = [],
   accessibility = [];
 async function fresh(width = 1366) {
@@ -80,6 +87,63 @@ function dimensions(p, label) {
     .evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
     .then((ok) => assert.ok(ok, 'Overflow at ' + label));
 }
+async function sharedReview(originPage, owner, secrets) {
+  await originPage.click('.meter');
+  await originPage.waitForSelector('#shared-review');
+  const url = await originPage.getAttribute('#shared-review', 'href');
+  assert.equal(new URL(url).origin, urls.main);
+  assert.match(new URL(url).pathname, /^\/review\/[a-f0-9]{32}\.[a-f0-9]{32}$/);
+  assert.equal(new URL(url).search + new URL(url).hash, '');
+  for (const secret of Object.values(secrets)) assert.ok(!url.includes(secret));
+  if (!live) {
+    await audit(originPage, 'share report');
+    await originPage.click('[data-act=copy-link]');
+    await originPage.waitForFunction(
+      () =>
+        document.querySelector('[data-act=copy-link]').innerText === 'Link copied' ||
+        !document.querySelector('#copy-fallback').hidden,
+    );
+  }
+  await originPage.click('#modal [data-close]');
+  const reader = await fresh(390);
+  const q = reader.page;
+  await q.goto(url);
+  await q.waitForSelector('[data-act=begin]');
+  assert.match(await q.innerText('.story'), /shared review/i);
+  assert.equal(reader.count('school') + reader.count('press'), 0);
+  await consent(q);
+  await waitForScore(q, 5);
+  assert.equal(await q.locator('[data-edit],[data-context],[data-act=reset]').count(), 0);
+  assert.equal(await q.evaluate(() => sessionStorage.getItem('print-weekend-sandbox-v1')), null);
+  assert.equal(await q.getAttribute('.use.press .observed img', 'src'), '/images/portrait.webp');
+  await dimensions(q, 'shared check');
+  if (!live) await audit(q, 'shared result');
+  const shortcut = await q.locator('.mobile-evidence').boundingBox();
+  assert.ok(shortcut && shortcut.y < 580, 'Narrow evidence is within the first phone viewport');
+  await q.click('.mobile-evidence');
+  await q.waitForSelector('#modal .comparison');
+  assert.equal(await q.locator('#modal [data-edit]').count(), 0);
+  const livePage = await q.getAttribute('#modal .text-link', 'href');
+  await q.click('#modal [data-close]');
+  const ad = await owner.newPage();
+  await ad.goto(livePage);
+  for (const width of [601, 600, 390, 1280]) {
+    await ad.setViewportSize({ width, height: 920 });
+    const desktop = width > 600;
+    await ad.waitForFunction(
+      (expected) => document.querySelector('[data-photo]').currentSrc.endsWith(expected),
+      desktop ? 'prints.webp' : 'portrait.webp',
+    );
+    await ad.locator('[data-photo]').evaluate((img) => img.decode());
+    assert.equal(
+      await ad.getByRole('img', { name: desktop ? /screen prints/ : /smiling adult/ }).count(),
+      1,
+    );
+    assert.match(await ad.innerText('figcaption'), desktop ? /Final editions/ : /Workshop floor/);
+  }
+  await ad.close();
+  return reader;
+}
 async function success() {
   const { page: p, ctx, count, requests } = await fresh();
   await p.goto(urls.main);
@@ -113,6 +177,7 @@ async function success() {
   assert.match(await p.innerText('.use.main'), /Keep/);
   assert.match(await p.innerText('.use.school'), /Apply for the next class/);
   assert.match(await p.innerText('.use.press'), /Become a sponsor/);
+  let reader;
   for (const [k, op, score] of [
     ['school', 'replace', 4],
     ['press', 'replace', 5],
@@ -130,8 +195,23 @@ async function success() {
       assert.match(await p.innerText('#modal'), /portrait.webp/);
       await p.click('#modal [data-close]');
       passed('the main image was saved yet a real mobile source remained');
+      const secrets = await p.evaluate(() =>
+        JSON.parse(sessionStorage.getItem('print-weekend-sandbox-v1')),
+      );
+      reader = await sharedReview(p, ctx, secrets);
     }
   }
+  await reader.page.click('[data-act=recheck]');
+  await waitForScore(reader.page, 6);
+  assert.equal(await reader.page.locator('.mobile-evidence').count(), 0);
+  assert.equal(
+    reader.count('school', 'POST', '/decision/') + reader.count('press', 'POST', '/decision/'),
+    0,
+  );
+  await reader.ctx.close();
+  passed(
+    'independent view-only browser followed the same editions from 5/6 to 6/6, with responsive labels',
+  );
   assert.equal(count('school', 'POST', '/decision/'), 1);
   assert.equal(count('press', 'POST', '/decision/'), 2);
   assert.equal(count('main', 'POST', '/decision/'), 0);
@@ -191,6 +271,9 @@ async function limits() {
   await waitForScore(p, 2);
   await dimensions(p, '390px permission result');
   assert.equal(count('press'), 0);
+  await p.click('.meter');
+  assert.equal(await p.locator('#shared-review').count(), 0);
+  await p.click('#modal [data-close]');
   await approve(p, 'school', 'decline');
   await p.waitForSelector('.use.school .status.declined');
   assert.equal(count('press'), 0);
@@ -297,12 +380,37 @@ async function chat() {
   assert.equal(count('press') + count('school'), 0);
   await p.fill('#question', 'Check only Inkline.');
   await p.press('#question', 'Enter');
+  await p.waitForSelector('#confirm-read');
+  assert.equal(await p.locator('#allow-school').isChecked(), false);
+  assert.equal(await p.locator('#allow-school').isDisabled(), true);
+  assert.equal(await p.locator('#allow-press').isChecked(), true);
   await p.click('#confirm-read');
   await p.getByText('View photo checks', { exact: true }).waitFor();
   await p.getByText('View photo checks', { exact: true }).click();
   assert.ok(count('press') > 0);
   assert.equal(count('school'), 0);
+  const before = count('press', null, '/edition/') + count('school', null, '/edition/');
+  const modelRequests = count('main', 'POST', '/model/');
+  await p.click('[data-act=chat]');
+  await p.fill('#question', 'Don’t contact Inkline. Check the school only.');
+  await p.press('#question', 'Enter');
+  await p.getByText('Choose sites', { exact: true }).click();
+  await p.waitForSelector('#allow-school');
+  assert.equal(await p.locator('#allow-school').isChecked(), false);
+  assert.equal(await p.locator('#allow-press').isChecked(), false);
+  assert.equal(count('main', 'POST', '/model/'), modelRequests);
+  assert.equal(count('press', null, '/edition/') + count('school', null, '/edition/'), before);
+  await p.check('#allow-school');
+  await p.click('#confirm-read');
+  await p.waitForSelector('[data-edit=school]');
+  assert.equal(count('press', null, '/edition/'), before);
+  assert.ok(count('school', null, '/edition/') > 0);
+  assert.equal(await p.locator('[data-card=press] img').count(), 0);
   if (!live) {
+    await p.click('[data-act=access]');
+    await p.check('#allow-press');
+    await p.click('#confirm-read');
+    await waitForScore(p, 2);
     // A local routing fixture. No network request is made to a real provider.
     const api = 'https://router.example/v1',
       marker = 'example-key-for-local-routing-test';
@@ -337,7 +445,7 @@ async function chat() {
     await p.press('#question', 'Enter');
     await p.waitForFunction(
       () =>
-        document.querySelectorAll('.bubble.assistant').length === 3 &&
+        document.querySelectorAll('.bubble.assistant').length === 4 &&
         !document.querySelector('#ask button').disabled,
     );
     assert.ok(turns >= 6, 'Peer calls also run on the selected router.');

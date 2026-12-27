@@ -2,7 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { database } from '../tools/dev.mjs';
 import { stateFor, transition, decide } from '../src/editorial.mjs';
-import { blank, keys, publicId, readCopy, editions } from '../public/lib/editions.js';
+import {
+  blank,
+  keys,
+  publicId,
+  readCopy,
+  editions,
+  readOnlyIds,
+  readOnlyPath,
+} from '../public/lib/editions.js';
 import { inferPurpose } from '../public/kit/purpose.js';
 import { assess, verifiedEvidence } from '../public/lib/inspect.js';
 import { plan } from '../src/planner.mjs';
@@ -170,6 +178,17 @@ test('a full check routes three reads. Partner requests never include free-form 
     ['journal_reader', 'school_reader', 'press_reader'],
   );
   assert.ok(!JSON.stringify(full).includes('personal'));
+  assert.deepEqual(ask('Keep me in the recap. Take me out of the ads.'), full);
+  assert.deepEqual(
+    ask('Check only the gallery.').map((t) => t.name),
+    ['journal_reader'],
+  );
+  assert.deepEqual(
+    ask('Show both ads.').map((t) => t.name),
+    ['school_reader', 'press_reader'],
+  );
+  assert.match(ask('Don’t contact Inkline. Check the school only.'), /No partner contacted/);
+  assert.match(ask('Check all sites except the sponsor.'), /No partner contacted/);
   assert.deepEqual(
     ask('Check only Inkline').map((t) => t.name),
     ['press_reader'],
@@ -178,4 +197,28 @@ test('a full check routes three reads. Partner requests never include free-form 
     ask('Delete every photo').map((t) => t.name),
     ['website_read_policy'],
   );
+});
+
+test('shared checks use only the two public edition IDs and never a saved score', async () => {
+  const ids = { school: id, press: await publicId(crypto.randomUUID()) };
+  const path = readOnlyPath({ ...ids, private: secret, points: 6 });
+  assert.equal(path, '/review/' + id + '.' + ids.press);
+  assert.deepEqual(readOnlyIds(path), ids);
+  assert.equal(readOnlyPath({ school: id }), null);
+  assert.equal(readOnlyIds('/review/' + id), null);
+  assert.equal(readOnlyIds(path + '.6'), null);
+  assert.equal(readOnlyIds('/'), null);
+  const main = { site: 'main', origins: { main: 'https://journal.example' } };
+  const res = await handle(new Request(main.origins.main + path), null, main, () => null);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /Read only/);
+  assert.ok(!html.includes(id) && !html.includes(secret));
+  const other = await handle(
+    new Request('https://press.example' + path),
+    null,
+    { site: 'press' },
+    () => null,
+  );
+  assert.equal(other.status, 404);
 });

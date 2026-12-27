@@ -18,6 +18,8 @@ Use a recent desktop Chrome with pop-ups allowed for the review site. No account
 4. Toggle **Desktop** and **Mobile** on Inkline. Open the image label to compare the selected files. Its older `picture` source still chooses the portrait at 390 CSS pixels.
 5. Choose **Fix mobile image**. Confirm on the publisher’s own origin. Check **6/6**, the preserved story and the two published alternatives. Download the JSON report for the individual readings.
 
+Open **View report** and **Copy link** once all three pages have returned readings. Open that link in a second browser and choose which sites to ask. It runs a fresh, read-only check on the same public demo editions. For example, share it at 5/6 and fix the mobile source in the first browser. **Recheck all** in the second browser now reads 6/6. The original JSON remains a dated snapshot. A partial review with a missing publisher has no combined link.
+
 For another outcome, restart and choose **Change wording** before an edit. A past-event notice leaves the portrait alone. Mixed use needs a person. **Decline** records the editor’s decision without altering the image. Reloading restores access to the same demo editions in this tab after renewed consent. **Restart** creates new editions.
 
 ## What runs where
@@ -33,11 +35,11 @@ The generic partner home pages start with the original portrait. Use **Live page
 The browser loads Cognizant’s [Open Agentic Web runtime](https://github.com/cognizant-ai-labs/agentic-web/tree/a5efcf59148eebb7f37a97874532f9f6d03637df). Each site publishes its own [network definition](tools/networks.mjs), action module and action bridge. A partner’s browser code runs on its own origin. The network runs in the caller’s browser. No coordinator server edits partner databases.
 
 - **Guided mode** is an explicit rules-based tool planner with an OpenAI-compatible streaming interface. It calls the published agents and website actions. A small English TF-IDF classifier with conservative rules reads headings, adjacent copy and buttons. The decision comes with a verbatim quote. The text is synthetic and the classifier is specific to this setting.
-- **Ask assistant** supports a visitor-selected OpenAI-compatible router, tool model and key. Use a provider you trust that allows browser requests and streaming tool calls. A key stays in memory during this page visit and goes only to the selected router. The provider receives chat, network instructions and tool results and can charge for inference. The guided review uses the key-free path.
+- **Ask assistant** supports a visitor-selected OpenAI-compatible router, tool model and key. Use a provider you trust that allows browser requests and streaming tool calls. A key stays in memory during this page visit and goes only to the selected router. The provider receives chat, network instructions and tool results and can charge for inference. The guided review uses the key-free path. English scope hints can limit a turn. Some exclusion words pause both publishers and prompt an explicit site selection. Use **Access** to set permissions. Free text cannot grant access.
 - **Publisher approval** is a separate browser action. Models have no edit tool. The top-level bridge checks the requesting origin. The editor reviews the exact edition and revision. Each database accepts only defined operations and applies a conditional update. A tab-local random capability authorizes edits to a fictional edition. It never goes into a prompt or a report. This demo does not authenticate real editors.
 - **Verification** opens two script-disabled, same-origin frames inside each publisher. It checks that both readings agree on page context and revision, and that the chosen images decode. A missing peer, failed load, declined edit, unknown asset or conflicting purpose stays open. The evidence depends on participating publishers serving truthful pages.
 
-There is no face search or scan of the wider web. The distribution list is known in advance. The checks cover the selected file URLs on these pages at these widths and times. They cannot prove pixel identity, deletion, the behavior of other copies, or legal compliance. Anyone with a public edition link can read that synthetic page. Do not enter sensitive information.
+There is no face search or scan of the wider web. The distribution list is known in advance. The checks cover the selected file URLs on these pages at these widths and times. Treat recheck links like public page links. They contain both public edition IDs and carry no score, chat, approval or edit credentials. They cannot prove pixel identity, deletion, the behavior of other copies, or legal compliance. Anyone with a public edition link can read that synthetic page. Do not enter sensitive information.
 
 ## Run locally
 
@@ -57,7 +59,7 @@ node tools/eval.mjs tests/transfer.json
 npm run test:browser
 ```
 
-The browser test starts isolated sites on ports 5273–5275. It uses `CHROME_PATH`, a system Chrome at `/usr/bin/google-chrome`, or a Playwright installation. Use `npx playwright install chromium` when needed. [Testing notes](docs/testing.md) describe the real-browser cases and comparison data.
+The browser test starts isolated sites on ports 5273–5275. Set `REVIEW_BROWSER=firefox` or `REVIEW_BROWSER=webkit` to run the same tests against the corresponding Playwright browser. It uses `CHROME_PATH`, a system Chrome at `/usr/bin/google-chrome`, or a Playwright installation. Use `npx playwright install chromium` when needed. [Testing notes](docs/testing.md) describe the real-browser cases and comparison data.
 
 ## Reuse the checker
 

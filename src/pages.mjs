@@ -1,4 +1,13 @@
-import { editions, readCopy, esc, icon, photo, link } from '../public/lib/editions.js';
+import {
+  editions,
+  readCopy,
+  esc,
+  icon,
+  photo,
+  link,
+  printPicture,
+  sourceLabel,
+} from '../public/lib/editions.js';
 import { nav, foot, intro, masthead, assistantHead, assistantUI } from '../public/lib/templates.js';
 import { kitHTML } from './tool-page.mjs';
 
@@ -6,6 +15,12 @@ function publication(site, state, home, origins) {
   const e = editions[site],
     current = readCopy(site, state.variant);
   const journal = site === 'main';
+  const attrs = 'data-photo fetchpriority="high" width="1536" height="1024"';
+  const picture =
+    site === 'press'
+      ? printPicture(state.wide, state.narrow, attrs)
+      : `<picture>${photo(state.wide, attrs)}</picture>`;
+  const labels = { portrait: 'Workshop floor', prints: 'Final editions', studio: 'Open studio' };
   return `<div class="publication ${site}" data-publication="${site}" data-revision="${state.revision}" data-decision="${state.decision}" data-variant="${state.variant}">
     <header class="pub-header wrap"><a href="/">${masthead(site)}</a>${home ? assistantHead : `<span class="pub-folio">${e.eyebrow} <i></i> Edition ${String(state.revision + 1).padStart(2, '0')}</span>`}</header>
     <main id="content" class="wrap">
@@ -15,8 +30,9 @@ function publication(site, state, home, origins) {
           <h1 data-headline>${esc(current.title)}</h1><p data-copy>${esc(current.copy)}</p>
           <a class="primary" href="#read"><span data-cta>${esc(current.cta)}</span>${icon('arrow-down-right', 19)}</a>
         </section>
-        <figure><picture>${site === 'press' ? `<source media="(max-width: 600px)" srcset="/images/${state.narrow}.webp">` : ''}${photo(state.wide, 'data-photo fetchpriority="high" width="1536" height="1024"')}</picture>
-         <figcaption><span>Print Weekend / ${{ portrait: 'Workshop floor', prints: 'Final editions', studio: 'Open studio' }[state.wide]}</span><span>${state.wide === 'portrait' ? 'PW_024' : 'Alternate image'}</span></figcaption></figure>
+        <figure>${picture}
+         <figcaption><span>Print Weekend / ${sourceLabel(state.wide, state.narrow, (photo) => labels[photo])}</span>
+           <span>${sourceLabel(state.wide, state.narrow, (photo) => (photo === 'portrait' ? 'PW_024' : 'Alternate image'))}</span></figcaption></figure>
       </div>
       <section class="story-end" id="read">
         <div><span class="eyebrow">${journal ? 'In the studio' : 'Publication notes'}</span>
@@ -30,20 +46,23 @@ function publication(site, state, home, origins) {
   </div>`;
 }
 export function page(site, mode, state, origins) {
-  const home = mode === 'home',
+  const shared = mode === 'shared',
+    home = mode === 'home' || shared,
     kit = mode === 'kit',
     main = site === 'main';
   const title = kit
     ? 'Page checker · Keep the Recap'
     : main && home
-      ? 'Keep the Recap — A photo consent review'
+      ? shared
+        ? 'Shared review · Keep the Recap'
+        : 'Keep the Recap — A photo consent review'
       : editions[site].name + ' · ' + editions[site].page;
   const desc =
     'Keep a workshop portrait in its original story while asking independent publishers to replace it in ads.';
   const content = kit
     ? nav('kit') + kitHTML() + foot
     : main && home
-      ? nav() + `<main id="content">${intro()}</main>` + foot
+      ? nav() + `<main id="content">${intro(shared)}</main>` + foot
       : publication(site, state, home, origins);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#faf9f5">

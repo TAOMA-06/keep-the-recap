@@ -2282,3 +2282,63 @@ select {
 .verified-answer .outline {
   margin-top: 12px;
 }
+
+.share-box {
+  border-radius: 12px;
+  background: #f1f3ed;
+  padding: 13px 16px 14px;
+}
+.share-box .row {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.share-box .text-link {
+  font-size: 15px;
+  font-weight: 650;
+}
+.share-box .outline {
+  font-size: 13px;
+  padding: 7px 12px;
+  background: #fffefa;
+  min-height: 34px;
+}
+.share-box .outline:hover {
+  background: #e6e8e2;
+}
+.share-box small,
+.share-box input {
+  margin-top: 8px;
+}
+.share-box input {
+  font-size: 14px;
+  width: 100%;
+}
+.share-box input[hidden] {
+  display: none;
+}
+
+/* Match the art direction breakpoint on the published sponsor page. */
+.source-small {
+  display: none;
+}
+@media (max-width: 600px) {
+  .source-wide {
+    display: none;
+  }
+  .source-small {
+    display: inline;
+  }
+}
+
+.mobile-evidence {
+  display: none;
+}
+@media (max-width: 740px) {
+  .mobile-evidence {
+    display: inline-flex;
+    min-height: 42px;
+    margin-top: 6px;
+    color: #a53417;
+    font-size: 14px;
+  }
+}

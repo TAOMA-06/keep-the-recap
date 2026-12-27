@@ -7,6 +7,7 @@ import {
   partners,
   purposeNames,
   editionPath,
+  readOnlyPath,
   link,
 } from './editions.js';
 import { masthead, badge, closeButton } from './templates.js';
@@ -17,12 +18,12 @@ const micro = (txt) => `<span class="eyebrow"><span class="dash"></span>${txt}</
 export function modalHead(title) {
   return `<header><h2 id="modal-title">${title}</h2>${closeButton}</header>`;
 }
-export function permission(caseFile) {
+export function permission(caseFile, sites = null) {
   return `${modalHead('Which sites may I ask?')}
    <p>Print Weekend can check its own recap. Choose who else can inspect their copy of the photo for this review.</p>
-   <div class="choices">${partners.map((k) => `<label class="contact"><span>${badge(k)}</span><span><strong>${editions[k].name}</strong><small>${new URL(origins[k]).host}</small></span><input type="checkbox" id="allow-${k}" ${caseFile.allowed?.[k] === false ? '' : 'checked'}></label>`).join('')}</div>
+   <div class="choices">${partners.map((k) => `<label class="contact"><span>${badge(k)}</span><span><strong>${editions[k].name}</strong><small>${new URL(origins[k]).host}</small></span><input type="checkbox" id="allow-${k}" ${sites && !sites[k] ? 'disabled' : caseFile.allowed?.[k] === false ? '' : 'checked'}></label>`).join('')}</div>
    <div class="explain"><p>${icon('send', 16)} <b>Sent to each site</b></p><p>“Inspect the workshop photo at both widths.” Each site gets a different demo page ID. Your chat and photo file stay here.</p></div>
-   <small>This covers repeat reads until you change access, reload or restart. Each edit needs a separate approval. You’ll play the fictional editor in a new window.</small>
+   <small>${sites && partners.some((k) => !sites[k]) ? 'Only the publisher you named is available for this check. ' : ''}This covers repeat reads until you change access, reload or restart. ${caseFile.shared ? 'This shared link gives you read-only access. The results may differ from the earlier report.' : 'Each edit needs a separate approval. You’ll play the fictional editor in a new window.'}</small>
    <div class="row"><button class="plain" data-close>Cancel</button><button class="primary" id="confirm-read">Check selected sites ${icon('arrow-right')}</button></div>`;
 }
 
@@ -83,6 +84,7 @@ export function useCard(k, record, results, choice) {
   const image = d[mobile ? 'narrow' : 'wide'];
   const goodFor = good?.[mobile ? 1 : 0];
   const uncertain = d.purpose === 'unsure';
+  const editable = !record.shared && k !== 'main';
   return `<article class="use ${k} ${state}" data-card="${k}">${who(k)}
     <div class="observed ${mobile ? 'narrow' : ''}">${photo(image)}
       <button class="view-label" data-proof="${k}">${icon(mobile ? 'smartphone' : 'monitor', 15)} ${mobile ? '390' : '1280'} px ${icon('maximize-2', 13)}</button>
@@ -100,8 +102,8 @@ export function useCard(k, record, results, choice) {
       )
       .join('')}</div>
     <p class="explanation">${uncertain ? 'Mixed or unclear use. No automatic proposal.' : state === 'declined' ? 'The publisher declined. This use is still open.' : state === 'keep' ? 'The original portrait stays in this story.' : state === 'done' ? 'Both sizes now show ' + e.replacement.toLowerCase() + '.' : state === 'narrow' ? 'The portrait still loads at 390 px.' : state === 'replace' ? 'Suggested swap · ' + e.replacement : goodFor ? 'One size matches.' : 'Check with the publisher.'}</p>
-    ${['replace', 'narrow', 'declined'].includes(state) ? reviewButton(k, state, d) : state === 'unknown' && k !== 'main' ? `<button class="outline" data-context="${k}">Review wording ${icon('arrow-up-right')}</button>` : link(page, 'Open published page', 'outline')}
-    <div class="lower-actions">${['keep', 'done'].includes(state) ? `<button class="text-link" data-proof="${k}">View checks ${icon('scan-eye', 15)}</button>` : link(page, 'Live page', 'text-link')} ${k === 'main' ? `<span class="read-only">${icon('lock', 13)} Read only</span>` : `<button class="text-link" data-context="${k}">Change wording ${icon('square-pen', 14)}</button>`}</div>
+    ${editable && ['replace', 'narrow', 'declined'].includes(state) ? reviewButton(k, state, d) : state === 'unknown' && editable ? `<button class="outline" data-context="${k}">Review wording ${icon('arrow-up-right')}</button>` : link(page, 'Open published page', 'outline')}
+    <div class="lower-actions">${!editable || ['keep', 'done'].includes(state) ? `<button class="text-link" data-proof="${k}">View checks ${icon('scan-eye', 15)}</button>` : link(page, 'Live page', 'text-link')} ${!editable ? `<span class="read-only">${icon('lock', 13)} Read only</span>` : `<button class="text-link" data-context="${k}">Change wording ${icon('square-pen', 14)}</button>`}</div>
   </article>`;
 }
 
@@ -131,8 +133,12 @@ export function reportFor(record, results, events) {
     };
   });
   const points = placements.reduce((n, r) => n + r.matchedWidths, 0);
+  const sharedPath = placements.every((item) => item.page && item.access !== 'withheld')
+    ? readOnlyPath(record.ids)
+    : null;
   return {
     version: 1,
+    ...(sharedPath ? { recheck: origins.main + sharedPath } : {}),
     project: 'Keep the Recap',
     choice: 'Keep the portrait for the event recap. Replace it for enrollment and sponsorship.',
     limits:
@@ -176,16 +182,17 @@ export function board(record, results, choice, events) {
     <div class="case-nav"><button data-act="home" class="plain">${icon('arrow-left', 17)} Photo brief</button><div class="compact">
       <button class="plain" data-act="log">${icon('activity', 16)} Activity</button>
       <button class="plain" data-act="access">${icon('sliders-horizontal', 16)} Access</button>
-      <button class="plain" data-act="reset">${icon('rotate-ccw', 16)} Restart</button></div></div>
+      ${record.shared ? '<a class="plain" href="/">Try demo</a>' : `<button class="plain" data-act="reset">${icon('rotate-ccw', 16)} Restart</button>`}</div></div>
     <header class="review-heading">
-      <div>${micro('Print Weekend / PW_024')}<h1>${header}</h1><p>${sub}</p></div>
+      <div>${micro(record.shared ? 'Shared review · Read only' : 'Print Weekend / PW_024')}<h1>${header}</h1><p>${sub}</p>
+      ${gap ? `<button class="text-link mobile-evidence" data-detail="press">${icon('scan-eye', 17)} Compare the two images ${icon('arrow-right', 15)}</button>` : ''}</div>
       <button data-act="report" class="meter ${all ? 'complete' : ''}" aria-label="${r.points} of 6 checks match, view report">
          <span><b>${r.points}<i>/6</i></b> <span>views match</span></span>
          <span class="meter-bars">${keys.map((k) => [0, 1].map((i) => `<i class="${assess(results[k]).good?.[i] ? 'yes' : ''}"></i>`).join('')).join('')}</span>
       </button>
     </header>
     <section class="grid-three" aria-label="Photo placements">${keys.map((k) => useCard(k, record, results, choice[k])).join('')}</section>
-    <div class="case-bottom"><span>${icon('scan-eye', 17)} ${all ? 'Verified on three pages at 1280 and 390 CSS pixels.' : remaining + ' ' + (remaining === 1 ? 'publication needs' : 'publications need') + ' attention. You play the editors in this demo.'}</span>
+    <div class="case-bottom"><span>${icon('scan-eye', 17)} ${record.shared ? 'Live results for the selected sites. This view cannot edit a publication.' : all ? 'Verified on three pages at 1280 and 390 CSS pixels.' : remaining + ' ' + (remaining === 1 ? 'publication needs' : 'publications need') + ' attention. You play the editors in this demo.'}</span>
       <div class="compact"><button class="outline" data-act="recheck">${icon('refresh-cw', 16)} Recheck all</button><button class="${all ? 'primary' : 'outline'}" data-act="report">${icon('file-check-2', 16)} View report</button></div>
     </div>
   </div>`;
@@ -206,11 +213,21 @@ export function proof(k, data, record) {
    <div class="explain"><strong>${esc(data.lines[0])}</strong><p>${esc(data.lines[1])}</p><blockquote>“${esc(data.quote)}”</blockquote></div>
    <p>${esc(data.reason)} ${state === 'narrow' ? 'The browser selects a separate source at 600 px and below. The main image edit did not change that source.' : ''}</p>
    <small>Reopened in two browser frames on the publisher’s site. Each image loaded and decoded. These previews show the selected files, not screenshots.</small>
-   <div class="row">${link(publicationURL(k, record), 'Open page', 'text-link')}${['replace', 'narrow', 'declined'].includes(state) ? reviewButton(k, state, data) : '<button class="primary" data-close>Done</button>'}</div>`;
+   <div class="row">${link(publicationURL(k, record), 'Open page', 'text-link')}${!record.shared && ['replace', 'narrow', 'declined'].includes(state) ? reviewButton(k, state, data) : '<button class="primary" data-close>Done</button>'}</div>`;
 }
 export function reportHTML(report) {
   return `${modalHead('Photo use report')}<div class="explain"><h3>${report.points}/6 views match</h3><p>${report.choice}</p></div>
     <div class="report-table">${report.placements.map((d, i) => `<div class="row"><div class="compact">${badge(keys[i])}<div><strong>${d.publisher}</strong><small>${d.page ? esc(purposeNames[d.purpose]) : d.access === 'withheld' ? 'Access withheld' : 'Could not verify'} · ${d.matchedWidths}/2</small></div></div>${marked(d.state)}</div>`).join('')}</div>
     <small>${report.limits} The JSON includes read-only links to the demo publications.</small>
+    ${
+      report.recheck
+        ? `<section class="share-box">
+      <div class="row"><a class="text-link" id="shared-review" target="_blank" rel="noreferrer" href="${esc(report.recheck)}">${icon('link-2', 17)} Read-only link ${icon('arrow-up-right', 15)}</a>
+        <button class="outline" data-act="copy-link">${icon('copy', 15)} Copy link</button></div>
+      <input id="copy-fallback" readonly hidden aria-label="Read-only link to copy">
+      <small>Anyone with this link can recheck the current pages. It shares no chat or editing access.</small>
+    </section>`
+        : ''
+    }
     <div class="row"><button class="plain" data-act="log">${icon('activity', 16)} Activity</button><button class="primary" data-act="download">${icon('download', 17)} Download JSON</button></div>`;
 }
