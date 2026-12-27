@@ -1,5 +1,14 @@
 import { site, origins } from './site-config.js';
-import { editions, partners, keys, publicId, requestText, esc, icon } from './lib/editions.js';
+import {
+  editions,
+  partners,
+  keys,
+  publicId,
+  requestText,
+  purposeNames,
+  esc,
+  icon,
+} from './lib/editions.js';
 import { intro, badge } from './lib/templates.js';
 import {
   board,
@@ -126,17 +135,16 @@ async function run(question, withKey = false) {
   engine.consent.clear();
   const contacted = new Set();
   const inspected = new Set();
+  const withheld = new Set();
   const notes = [];
   engine.onConsent = async (info) => {
     const k = partners.find((k) => new URL(origins[k]).host === info.peerOrigin);
-    if (
-      !main ||
-      !k ||
-      info.kind !== 'network' ||
-      info.requestText.trim() !== requestText ||
-      contacted.has(k)
-    )
+    if (!main || !k || info.kind !== 'network' || contacted.has(k)) return 'decline';
+    if (info.requestText.trim() !== requestText) {
+      withheld.add(k);
+      log(editions[k].name, 'Blocked a different question. Only the approved wording may be sent.');
       return 'decline';
+    }
     if (!record.allowed) {
       const ok = await askAccess();
       if (!ok) record.allowed = { school: false, press: false };
@@ -189,7 +197,8 @@ async function run(question, withKey = false) {
     return {
       fresh,
       text: result.text || 'No response was returned.',
-      attempts: new Set([...inspected, ...contacted]),
+      attempts: new Set([...inspected, ...contacted, ...withheld]),
+      withheld: [...withheld].filter((k) => !contacted.has(k)),
     };
   } finally {
     engine.trace.removeEventListener('event', trace);
@@ -323,8 +332,28 @@ async function ask(question) {
   message(question, 'person');
   const response = message('Checking…');
   try {
-    const { text, fresh, attempts } = await run(question, true);
-    response.textContent = text;
+    const userRouter = custom;
+    const { text, fresh, attempts, withheld } = await run(question, true);
+    if (userRouter) {
+      // Model output is untrusted prose. Keep publisher evidence separate and
+      // never promote a generated completion to an approval or a verified read.
+      const lines = Object.values(fresh).map(
+        (d) =>
+          `<li><strong>${editions[d.site].name} · ${purposeNames[d.purpose]}</strong><br>“${esc(d.quote)}”<br><small>1280 px · ${d.wide}.webp<br>390 px · ${d.narrow}.webp</small></li>`,
+      );
+      response.classList.add('verified-answer');
+      response.innerHTML = `<b>${lines.length ? 'Read from the pages' : 'No image checks returned'}</b>${lines.length ? '<ul>' + lines.join('') + '</ul>' : ''}${withheld.map((k) => `<p>${editions[k].name} was not contacted. The model tried to send different wording.</p>`).join('')}<details ${attempts.size ? '' : 'open'}><summary>Model interpretation</summary><div>${esc(text)}</div></details>`;
+      if (main && (withheld.length || Object.keys(fresh).length < attempts.size)) {
+        const retry = document.createElement('button');
+        retry.textContent = 'Run a guided check';
+        retry.className = 'outline';
+        retry.onclick = () => {
+          chat.close();
+          check({ access: true });
+        };
+        response.append(retry);
+      }
+    } else response.textContent = text;
     if (main && (attempts.size || Object.keys(fresh).length)) {
       for (const k of attempts) delete evidence[k];
       Object.assign(evidence, fresh);
@@ -436,6 +465,7 @@ document.addEventListener('click', async (event) => {
     return;
   }
   if (d.act === 'settings') {
+    if (busy) return;
     models.showModal();
     return;
   }

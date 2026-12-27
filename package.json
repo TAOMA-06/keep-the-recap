@@ -16,7 +16,8 @@
     "evaluate": "node tools/eval.mjs",
     "test:live": "node tests/browser.mjs --live",
     "format": "prettier --write public/**/*.js public/*.js public/**/*.css public/*.css src/*.mjs tools/*.mjs tests/*.mjs tests/*.json",
-    "check-image": "node tools/check-image.mjs"
+    "check-image": "node tools/check-image.mjs",
+    "test:router": "node tests/local-router.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

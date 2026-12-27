@@ -15,7 +15,21 @@ const params = {
 function agent(name, description, instructions, tools, allow) {
   return {
     name,
-    function: { description, parameters: params },
+    function: {
+      description,
+      parameters: name.endsWith('_reader')
+        ? {
+            ...params,
+            properties: {
+              request: {
+                type: 'string',
+                description: 'Use the fixed photo check request. No user text.',
+                enum: [requestText],
+              },
+            },
+          }
+        : params,
+    },
     instructions: instructions + '\n{rules}',
     tools,
     allow,

@@ -25,8 +25,9 @@ async function fresh(width = 1366) {
   const requests = [];
   ctx.on('request', (r) => requests.push(r));
   const log = () => requests.map((r) => [r.method(), new URL(r.url()).origin, new URL(r.url()).pathname]);
-  const count = (k, method = 'GET', prefix = '/') =>
-    log().filter(([m, o, p]) => m === method && o === urls[k] && p.startsWith(prefix)).length;
+  const count = (k, method = null, prefix = '/') =>
+    log().filter(([m, o, p]) => (!method || m === method) && o === urls[k] && p.startsWith(prefix))
+      .length;
   return { page, ctx, count, requests };
 }
 const passed = (label) => console.log('✓ ' + label);
@@ -92,10 +93,22 @@ async function success() {
   await p.click('#confirm-read');
   await waitForScore(p, 2);
   const timings = { first: Math.round(performance.now() - now) };
+  console.log('First check', timings.first, 'ms');
   assert.ok(
     count('school', 'GET', '/northbank.network.json') && count('press', 'GET', '/inkline.network.json'),
   );
-  assert.equal(count('school', 'POST') + count('press', 'POST'), 0);
+  // Cloudflare can issue its own browser checks after consent. Fail on any
+  // other pre-approval POST to either partner, including their model routes.
+  const early = requests.filter(
+    (r) => r.method() === 'POST' && [urls.school, urls.press].includes(new URL(r.url()).origin),
+  );
+  console.log(
+    'Partner POST routes before approval',
+    early.map((r) => new URL(r.url()).pathname.split('/').slice(0, 3).join('/')),
+  );
+  assert.ok(
+    early.every((r) => live && new URL(r.url()).pathname.startsWith('/cdn-cgi/challenge-platform/')),
+  );
   if (!live) await audit(p, 'review');
   assert.match(await p.innerText('.use.main'), /Keep/);
   assert.match(await p.innerText('.use.school'), /Apply for the next class/);

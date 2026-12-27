@@ -71,7 +71,7 @@ export function useCard(k, record, results, choice) {
   const e = editions[k],
     d = results[k],
     { state, good } = assess(d);
-  const waiting = record.allowed?.[k] === false;
+  const waiting = k !== 'main' && !record.allowed?.[k];
   if (!d?.verified)
     return `<article class="use ${k}">${who(k)}<div class="card-empty">
     ${icon(waiting ? 'lock-keyhole' : 'circle-alert', 28)}<h3>${waiting ? 'Not contacted' : 'Check unavailable'}</h3>
@@ -112,7 +112,7 @@ export function reportFor(record, results, events) {
     return {
       publisher: editions[k].name,
       page: ev?.verified ? publicationURL(k, record) : null,
-      access: k === 'main' ? 'local' : record.allowed[k] ? 'allowed' : 'withheld',
+      access: k === 'main' ? 'local' : record.allowed?.[k] ? 'allowed' : 'withheld',
       state: status.state,
       matchedWidths: status.points,
       expected: status.desired || null,
