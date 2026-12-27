@@ -4,7 +4,7 @@ An image editor can update a default `img` and miss a media-specific `source`. [
 
 ## For a WordPress editor
 
-[Install the plugin or try the disposable WordPress example](../integrations/wordpress/README.md). Select a published image and the intended photo in the Media Library. The plugin uses this same probe and checks all the file sizes registered for the chosen attachment. In the repaired example WordPress serves a generated 300 px image on mobile. A single-URL comparison flags that file. The attachment comparison accepts it and still catches an unrelated portrait.
+[Open the sample posts in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2FTAOMA-06%2Fkeep-the-recap%2F8494fb1092156f95297cc1b9061b7baa56f19f20%2Fintegrations%2Fwordpress%2Flab%2Fplacement-check-playground.zip) or [see setup and results](../integrations/wordpress/README.md). In Posts, click **Check images** under **Inkline mobile gap**. Choose **prints** in the Media Library, then click **Check both widths**. The plugin uses this same probe and checks all the file sizes registered for the chosen attachment. In the repaired example WordPress serves a generated 300 px image on mobile. A single-URL comparison flags that file. The attachment comparison accepts it and still catches an unrelated portrait.
 
 ## For a publisher running a release check
 
