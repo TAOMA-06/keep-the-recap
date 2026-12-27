@@ -11,8 +11,12 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "dev": "node tools/dev.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "evaluate": "node tools/eval.mjs",
+    "test:live": "node tests/browser.mjs --live",
+    "format": "prettier --write public/**/*.js public/*.js public/**/*.css public/*.css src/*.mjs tools/*.mjs tests/*.mjs tests/*.json",
+    "check-image": "node tools/check-image.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

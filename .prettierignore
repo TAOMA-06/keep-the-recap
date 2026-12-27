@@ -1,0 +1,8 @@
+vendor/
+.local/
+dist/
+artifacts/
+public/fonts/
+public/images/
+public/*.txt
+package-lock.json
