@@ -48,6 +48,8 @@ node integrations/wordpress/build.mjs
 npx --yes @wp-playground/cli@3.1.72 server --wp=7.2 --php=8.3 --port=9632 --site-url=http://127.0.0.1:9632 --login --blueprint=dist/placement-check-playground.zip
 ```
 
+The checked-in [Playground bundle](lab/placement-check-playground.zip) is a browser-readable copy of the release. It keeps the two example images, seed script and plugin together. Run `cmp dist/placement-check-playground.zip integrations/wordpress/lab/placement-check-playground.zip` after building with Info-ZIP 3.0 on Linux to compare the two files.
+
 Once the local Playground is ready, use a second terminal.
 
 ```sh
