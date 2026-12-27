@@ -1,3 +1,4 @@
+import { activateControls } from '../lib/startup.js';
 import { probeResponsiveImage } from './placement-check.js';
 import { inferPurpose } from './purpose.js';
 import { icon, photo, esc, readCopy, purposeNames } from '../lib/editions.js';
@@ -78,4 +79,5 @@ document.querySelectorAll('[data-sample]').forEach(
     }),
 );
 classify();
+activateControls();
 run();

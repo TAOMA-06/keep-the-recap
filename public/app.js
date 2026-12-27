@@ -23,7 +23,7 @@ import {
   reportHTML,
 } from './lib/review.js';
 import { verifiedEvidence, assess } from './lib/inspect.js';
-import { Engine } from './runtime/engine.js';
+import { activateControls } from './lib/startup.js';
 import { ActionBridgeClient, setActionWindowPrompt } from './runtime/action-transport.js';
 
 const $ = (q) => document.querySelector(q);
@@ -133,6 +133,8 @@ function loading(label, details, read = false) {
 }
 
 async function run(question, withKey = false) {
+  // The permission dialog can open while the agent runtime is still loading.
+  const { Engine } = await import('./runtime/engine.js');
   const reusable = main && !withKey;
   const engine =
     (reusable && guidedEngine) ||
@@ -603,3 +605,4 @@ document.addEventListener('click', async (event) => {
       break;
   }
 });
+activateControls();

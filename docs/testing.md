@@ -32,15 +32,19 @@ On 27 December 2026 the local and live suites passed in Chrome 159.0.8154.112, P
 | Firefox | 7.83 s | 5.11 s | 5.10 s | 4.29 s |
 | WebKit | 12.12 s | 9.03 s | 8.68 s | 8.49 s |
 
-The measurements cover desktop browser engines and simulated widths. Physical iPhone testing remains separate.
+Those timings cover desktop browser engines. We also tested high-density touch layouts with Playwright’s Pixel 7 (Chromium) and iPhone 13 (WebKit) profiles. These tests simulate devices on Linux. We have no physical handset results.
 
 ```sh
-npx playwright install firefox webkit
+npx playwright install chromium firefox webkit
 REVIEW_BROWSER=firefox npm run test:browser
 REVIEW_BROWSER=webkit npm run test:browser
 REVIEW_BROWSER=firefox npm run test:live
 REVIEW_BROWSER=webkit npm run test:live
+node tests/touch.mjs
+node tests/touch.mjs --live
 ```
+
+The touch test begins at the first visible button. In a local comparison with a three-second delay on the agent runtime, both profiles initially lost a tap before the handlers attached. The page now keeps generated buttons disabled until the handlers are installed, following [Playwright’s guidance on hydration](https://playwright.dev/docs/navigations#hydration). It preloads the runtime and imports it when needed. The local regression test holds that response until the permission dialog opens. It checks that no partner has been contacted, then releases the response. Both runs exercise independent approvals, the side-by-side phone comparison and a fresh, read-only recheck. The live run uses normal network conditions.
 
 The local suite also checks page overflow at 320, 390, 760, 940, 980 and 1280 CSS pixels. It runs automated axe WCAG A and AA checks on the initial screen, consent, review, sharing dialog, read-only result, checker and published editions. Automated checks do not establish accessibility conformance.
 

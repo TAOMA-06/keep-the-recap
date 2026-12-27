@@ -335,3 +335,39 @@ pre {
     padding: 15px;
   }
 }
+
+.editor-trial {
+  display: flex;
+  justify-content: space-between;
+  gap: 22px;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  padding: 42px 0;
+}
+.editor-trial h2 {
+  font-size: clamp(28px, 3vw, 38px);
+  margin: 12px 0 10px;
+}
+.editor-trial p {
+  max-width: 64ch;
+  color: #52534a;
+  line-height: 1.6;
+}
+.trial-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 15px;
+}
+@media (max-width: 740px) {
+  .editor-trial {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 30px 0;
+  }
+  .trial-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

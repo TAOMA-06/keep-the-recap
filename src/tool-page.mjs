@@ -48,6 +48,15 @@ export function kitHTML() {
        <pre id="sample-json" hidden></pre>
      </div>
    </section>
+   <section class="editor-trial" aria-labelledby="editor-trial">
+     <div><span class="eyebrow"><span class="dash"></span> For WordPress editors</span>
+       <h2 id="editor-trial">Check a post without code</h2>
+       <p>Open <strong>Check images</strong> under <strong>Inkline mobile gap</strong> and choose <strong>prints</strong> in the Media Library. The plugin recognizes WordPress thumbnails of the same photo.</p>
+     </div>
+     <div class="trial-actions">${link('https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2FTAOMA-06%2Fkeep-the-recap%2F8494fb1092156f95297cc1b9061b7baa56f19f20%2Fintegrations%2Fwordpress%2Flab%2Fplacement-check-playground.zip', 'Try in Playground', 'outline')}
+       ${link('https://github.com/TAOMA-06/keep-the-recap/tree/main/integrations/wordpress', 'Plugin and setup', 'text-link')}
+     </div>
+   </section>
    <section class="install">
      <div><span class="eyebrow"><span class="dash"></span> Integration</span><h2>Use it on your site</h2>
        <ol class="steps">

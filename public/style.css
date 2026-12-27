@@ -2342,3 +2342,21 @@ select {
     font-size: 14px;
   }
 }
+
+.hero-actions [data-starting] .icon {
+  display: none;
+}
+.hero-actions .primary[data-starting]::after {
+  content: '';
+  width: 17px;
+  height: 17px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-actions .primary[data-starting]::after {
+    animation: none;
+  }
+}
