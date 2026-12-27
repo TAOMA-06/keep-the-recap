@@ -24,12 +24,22 @@ Run `npm test` for the 12 logic tests and `npm run test:browser` for the local C
 
 A cold run on the deployed sites used `npm run test:live`. This creates new synthetic editions, changes them, exercises chat and compares six full-page loads to the report. It does not touch real publications. Hosting can generate its own browser challenge traffic after a user opts in. The suite counts all pre-consent traffic, checks the application’s actual edit requests separately, and rejects other unexpected partner POST requests.
 
-On 27 December 2026 the local suite passed in Chrome 159.0.8154.112, Playwright Firefox 162.0.1 and Playwright WebKit 27.2 on Linux. The deployed site also passed the live suite in Chrome that day. This is desktop engine and viewport coverage. Physical iPhone testing remains separate.
+On 27 December 2026 the local and live suites passed in Chrome 159.0.8154.112, Playwright Firefox 162.0.1 and Playwright WebKit 27.2 on Linux. One live run per engine produced the following timings. They include the partner and hosting round trips from a single test machine. They describe those sessions only.
+
+| Engine | First review | After school edit | After sponsor edit | After mobile edit |
+| --- | ---: | ---: | ---: | ---: |
+| Chrome | 7.65 s | 4.38 s | 4.28 s | 3.78 s |
+| Firefox | 7.83 s | 5.11 s | 5.10 s | 4.29 s |
+| WebKit | 12.12 s | 9.03 s | 8.68 s | 8.49 s |
+
+The measurements cover desktop browser engines and simulated widths. Physical iPhone testing remains separate.
 
 ```sh
 npx playwright install firefox webkit
 REVIEW_BROWSER=firefox npm run test:browser
 REVIEW_BROWSER=webkit npm run test:browser
+REVIEW_BROWSER=firefox npm run test:live
+REVIEW_BROWSER=webkit npm run test:live
 ```
 
 The local suite also checks page overflow at 320, 390, 760, 940, 980 and 1280 CSS pixels. It runs automated axe WCAG A and AA checks on the initial screen, consent, review, sharing dialog, read-only result, checker and published editions. Automated checks do not establish accessibility conformance.

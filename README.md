@@ -49,7 +49,7 @@ There is no face search or scan of the wider web. The distribution list is known
 
 ## Run locally
 
-Node 22.18 or later and npm are required. Use Node 22 for the upstream conformance checker. Local editions use Node’s SQLite module. Its experimental warning is expected on Node 22.
+Node 22.18 or later and npm are required. Use Node 22 for the upstream conformance checker. Local editions use Node’s SQLite module. Its experimental warning is expected on Node 22. Fonts, demo images and the [icon sprite](NOTICE.md) are already included. No media tools or AI model are needed to build and run the guide.
 
 ```sh
 npm ci
