@@ -1,0 +1,12 @@
+node_modules/
+.cache/
+.local/
+dist/
+artifacts/
+*.log
+.env
+.env.*
+.dev.vars*
+.wrangler/
+*.sqlite*
+.DS_Store

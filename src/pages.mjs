@@ -1,0 +1,47 @@
+import {editions,readCopy,esc,icon,photo,link} from '../public/lib/editions.js';
+import {nav,foot,intro,masthead,assistantHead,assistantUI} from '../public/lib/templates.js';
+import {kitHTML} from './tool-page.mjs';
+
+function publication(site,state,home,origins){
+  const e=editions[site],current=readCopy(site,state.variant);
+  const journal=site==='main';
+  return `<div class="publication ${site}" data-publication="${site}" data-revision="${state.revision}" data-decision="${state.decision}" data-variant="${state.variant}">
+    <header class="pub-header wrap"><a href="/">${masthead(site)}</a>${home?assistantHead:`<span class="pub-folio">${e.eyebrow} <i></i> Edition ${String(state.revision+1).padStart(2,'0')}</span>`}</header>
+    <main id="content" class="wrap">
+      <div class="spread">
+        <section class="pub-copy">
+          <span class="eyebrow">${e.eyebrow} / Print Weekend</span>
+          <h1 data-headline>${esc(current.title)}</h1><p data-copy>${esc(current.copy)}</p>
+          <a class="primary" href="#read"><span data-cta>${esc(current.cta)}</span>${icon('arrow-down-right',19)}</a>
+        </section>
+        <figure><picture>${site==='press'?`<source media="(max-width: 600px)" srcset="/images/${state.narrow}.webp">`:''}${photo(state.wide,'data-photo fetchpriority="high" width="1536" height="1024"')}</picture>
+         <figcaption><span>Print Weekend / ${{portrait:'Workshop floor',prints:'Final editions',studio:'Open studio'}[state.wide]}</span><span>${state.wide==='portrait'?'PW_024':'Alternate image'}</span></figcaption></figure>
+      </div>
+      <section class="story-end" id="read">
+        <div><span class="eyebrow">${journal?'In the studio':'Publication notes'}</span>
+          <h2>${journal?'The day in ink.':site==='school'?'A place to learn.':'Supporting local print.'}</h2>
+          <p>${journal?'On Saturday we met at the long table, mixed two inks and made a wall of prints. These are the last pulls of the day.':'This fictional page is part of a photo consent demonstration. No applications, payments or personal details are collected here.'}</p>
+          ${link(origins.main,'Open the photo review','outline')}</div>
+        ${journal?photo('prints','loading="lazy"'):'<aside><strong>About this edition</strong><p>This page belongs to '+e.name+'. The editor can change the photo independently of the event journal. Switch between a wide screen and a phone to check the published version.</p></aside>'}
+      </section>
+    </main>
+    <footer><div class="wrap footline"><span>Fictional publication · AI-generated photography</span><div>${link('/agent-manifest.json','Agent manifest')}${link(origins.main+'/kit/','Page checker')}</div></div></footer>
+  </div>`;
+}
+export function page(site,mode,state,origins){
+  const home=mode==='home',kit=mode==='kit',main=site==='main';
+  const title=kit?'Page checker · Keep the Recap':main&&home?'Keep the Recap — A photo consent review':editions[site].name+' · '+editions[site].page;
+  const desc='Keep a workshop portrait in its original story while asking independent publishers to replace it in ads.';
+  const content=kit?nav('kit')+kitHTML()+foot:main&&home?nav()+`<main id="content">${intro()}</main>`+foot:publication(site,state,home,origins);
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#faf9f5">
+    <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${origins[site]}/images/portrait.webp">
+    <link rel="icon" href="/mark.svg"><link rel="preload" href="/fonts/dm.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">${kit?'<link rel="stylesheet" href="/kit/kit.css">':''}
+    ${home?'<script type="module" src="/app.js"></script>':kit?'<script type="module" src="/kit/lab.js"></script>':''}
+  </head><body><a class="skip" href="#content">Skip to content</a>${content}
+    ${home?assistantUI(main):''}
+    <dialog id="modal" aria-labelledby="modal-title"></dialog>
+    <div role="status" id="toast"></div>
+  </body></html>`;
+}
