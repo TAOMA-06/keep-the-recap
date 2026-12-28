@@ -80,12 +80,14 @@ The standard UI can call an OpenAI-compatible provider. We separately exercised 
 
 Initially the small model copied a chat question instead of using the consented wording. The site declined both partner calls. Constraining the liaison request schema to the single permitted phrase helped the model call all three sites. The runtime still checks the request independently of the model. Model explanations can be wrong, so the UI displays the actual evidence first and keeps generated commentary separate.
 
+In one isolated run, the browser took 51.59 seconds for 12 local inference requests and received verified reads from all three publishers. During a separate run alongside other tests, the provider failed to finish within the [runtime’s 90-second turn limit](../vendor/agentify-website/runtime/engine.js). These observations are machine-specific. The guided review does not require the optional model.
+
 With the model already downloaded, start the server locally. The optional test uses a dummy value in the key field and requires no real credentials. It verifies the three action receipts and the two matching views through the same chat a visitor sees. Other weights, runtimes or sampling choices may lead to different calls.
 
 ```sh
 llama-server -m Qwen3-0.6B-Q8_0.gguf --alias Qwen3-0.6B \
   --host 127.0.0.1 --port 5444 --parallel 1 --threads 5 --ctx-size 8192 \
-  --offline --reasoning off --no-webui --temp 0 --jinja --predict 350
+  --offline --reasoning off --no-ui --temp 0 --jinja --predict 350 --api-key local-only-no-key-required
 # In another terminal
 npm run test:router
 ```

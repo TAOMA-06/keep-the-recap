@@ -38,9 +38,21 @@ try {
   await p.fill('#api-key', 'local-only-no-key-required');
   await p.click('[data-agent-check=key-save]');
   await p.fill('#question', 'Check the photo on all three sites.');
+  const started = performance.now();
   await p.press('#question', 'Enter');
   await p.click('#confirm-read');
-  await p.locator('.verified-answer').waitFor();
+  // A timed-out model returns the chat to an idle state with no receipts.
+  // Surface that outcome as soon as the turn ends.
+  await p.waitForFunction(() => !document.querySelector('#ask button').disabled);
+  const seconds = (performance.now() - started) / 1000;
+  console.log(
+    'Browser turn',
+    seconds.toFixed(2),
+    's. Inference requests',
+    calls,
+    'publishers seen',
+    seen.size,
+  );
   const observed = await p.locator('.verified-answer li').allTextContents();
   assert.equal(observed.length, 3, 'The selected model did not return all three verified reads.');
   assert.equal(seen.size, 3);

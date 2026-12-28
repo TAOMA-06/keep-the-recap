@@ -9,7 +9,15 @@ An editor saved an image in both of these sponsor editions. The second edition a
 
 Choose **Recheck live pages** and approve both publishers. The [event journal](https://keep-the-recap.taomahj.chatgpt.site/edition) keeps the portrait at both sizes. On a phone, **Compare the two images** opens the mismatched files directly. Pick **Open published page** on the sponsor to see its invitation at your own screen width. Resize that page across 600 CSS pixels.
 
-The two examples were made in separate sessions, so both outcomes stay available. To watch one session change, start the [editable demo](https://keep-the-recap.taomahj.chatgpt.site/), approve both main swaps and open **View report**. Use **Copy link** and open that link in a second browser. Repair the narrow source in the first browser, then choose **Recheck all** in the second one. The second person can see the correction without an editor login or permission to make their own changes.
+The two examples were made in separate sessions, so both outcomes stay available. To watch one session change, start the [editable demo](https://keep-the-recap.taomahj.chatgpt.site/), approve both main swaps and open **View report**. Use **QR code** or **Copy link** to open the same editions on a second device. Repair the narrow source in the first browser, then choose **Recheck all** in the second one. The second person can see the correction without an editor login or permission to make their own changes.
+
+## Hand a check to an editor
+
+Read the [5/6 snapshot](proof/mobile-gap.pdf) or [6/6 snapshot](proof/corrected.pdf) as a one-page PDF. These printouts use the same public editions as the JSON above. The observations were repeated later, so compare the timestamps too.
+
+In **View report**, select **Print** to use your browser’s print or PDF options. The summary leaves the portrait, chat and activity stream out. Publisher names link to each published edition. The last link starts a new read-only check. The QR code is drawn locally from that same link. A publisher without a reading has no page link, and a partial review has no combined link or code.
+
+We used the [browser print API](https://developer.mozilla.org/en-US/docs/Web/API/Window/print) and a [print stylesheet](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Printing). The code has the [four-module margin](https://www.qrcode.com/en/howto/code.html) around it. In a [developer test](proof/print.json), the two public reports each fit one page in Chrome on A4 and US Letter. We rasterized the files at 110 and 200 dpi and independently read the full-page images with [jsQR](https://github.com/cozmo/jsQR). Each code matched the intended public link. The two 390 px screen captures also decoded. We have not tested a physical camera or printer.
 
 ## Compare the report with fresh browser windows
 

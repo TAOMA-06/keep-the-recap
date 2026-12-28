@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-12-27T18:02:24.202Z",
+  "method": "From the public review in Chrome, use the standard browser print engine on A4 and US Letter. Require one page and only the three public edition links plus the independent review. Decode the rendered pages at 110 and 200 dpi with jsQR 1.4.0. This checks a digital PDF, not a physical print.",
+  "results": {
+    "paper-gap-A4": {
+      "urls": 4,
+      "code": "https://keep-the-recap.taomahj.chatgpt.site/review/8752270d6518fea55fbb37fb33f6fb19.8437d4a0685ec7daf545bc6cc437c774",
+      "resolutions": [
+        110,
+        200
+      ],
+      "screenChecked": 390
+    },
+    "paper-gap-Letter": {
+      "urls": 4,
+      "code": "https://keep-the-recap.taomahj.chatgpt.site/review/8752270d6518fea55fbb37fb33f6fb19.8437d4a0685ec7daf545bc6cc437c774",
+      "resolutions": [
+        110,
+        200
+      ]
+    },
+    "paper-fixed-A4": {
+      "urls": 4,
+      "code": "https://keep-the-recap.taomahj.chatgpt.site/review/c1dbaffce834f599672ba82443e32097.715c1c4afee5c765ff68cf74f3ce1e6e",
+      "resolutions": [
+        110,
+        200
+      ],
+      "screenChecked": 390
+    },
+    "paper-fixed-Letter": {
+      "urls": 4,
+      "code": "https://keep-the-recap.taomahj.chatgpt.site/review/c1dbaffce834f599672ba82443e32097.715c1c4afee5c765ff68cf74f3ce1e6e",
+      "resolutions": [
+        110,
+        200
+      ]
+    }
+  }
+}
